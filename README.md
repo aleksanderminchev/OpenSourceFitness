@@ -4,7 +4,9 @@ Open source fitness app that allows people to self host, maintain progressive ov
 
 Log workouts fast on your phone: pick an exercise, log sets, see what you did last time. Free for anyone, with no app store: a web app for iPhone and an APK for Android (planned, [SPEC 4.15](docs/SPEC.md#415-open-source-and-free-for-anyone)).
 
-**Status: planning.** The stack is chosen and the database is designed, filled and tested. No app code exists yet. The full plan is in [docs/SPEC.md](docs/SPEC.md).
+**No accounts.** No sign-up, no sign-in, no email, no password. Everything stays on your phone; a backup file moves it to a new one.
+
+**Status: milestone 0 done.** The app is created and its tests and evals are written first: they run and fail until the features are built. The reference database schema is designed, filled and tested. The full plan is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Stack
 
@@ -12,7 +14,8 @@ Log workouts fast on your phone: pick an exercise, log sets, see what you did la
 |---|---|---|
 | App | Expo SDK 58 (React Native, TypeScript) | Free |
 | On the iPhone | Expo Go from the App Store | Free |
-| Database and login | Supabase (hosted Postgres) | Free plan |
+| Data | SQLite on the device (`expo-sqlite`); no server, no login | Free |
+| Reference schema | Postgres migrations and tests in `supabase/`, mirrored by the device database; the base for an optional server later | Free |
 | Exercises | 887, from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Public domain text |
 
 No Mac and no paid Apple account are needed.
@@ -22,9 +25,19 @@ No Mac and no paid Apple account are needed.
 ```
 README.md                 this file
 LICENSE                   MIT
+CLAUDE.md                 rules and spec map loaded by Claude Code in every session
+AGENTS.md                 Expo's guidance for coding agents (from the template)
+src/app/                  screens (Expo Router); /design is the component showcase
+assets/logo/              the logo files from the design system; app icons are rendered from them
+public/                   web app manifest, icons and Cloudflare headers
+src/logic/, src/import/, src/db/, src/design/   the app's logic, each file with its tests
+src/data/exercises.json   the catalogue shipped in the app
+evals/                    eval cases (JSON lines) and the eval runner
+scripts/check.mjs         npm run check
+.claude/skills/           Claude Code workflows: design-system, db-migration, spec-change
 docs/SPEC.md              decisions, features, data, tests and evals, design system, milestones
 docs/plan-template.csv    the easy structure for importing a plan (SPEC 4.13)
-.env.example              the two settings the app will need
+.env.example              settings for the optional server (Later); v1 needs none
 supabase/config.jsonc     Supabase CLI settings
 supabase/migrations/
   ..._initial_schema.sql      4 tables plus access rules
@@ -34,9 +47,11 @@ supabase/migrations/
 supabase/tests/           database checks (supabase test db)
 ```
 
-## Set up the database (about 10 minutes, once)
+## The reference database (for developers)
 
-You need a free account at [supabase.com](https://supabase.com) and the Supabase command-line tool. On this PC it is already installed:
+The app keeps its data on the device. The Postgres schema in `supabase/` is the reference the device database mirrors, with tests that keep it right; it is also the starting point for an optional server later. Nobody who uses the app needs it.
+
+To run its tests you need the Supabase command-line tool and Docker. On this PC they are installed:
 
 | Tool | Version | Installed with | Update with |
 |---|---|---|---|
@@ -44,43 +59,30 @@ You need a free account at [supabase.com](https://supabase.com) and the Supabase
 | Docker Desktop | 29.9 | already there | Docker Desktop |
 | Node.js | 26 | already there | |
 
-On another Windows PC: install Scoop, then `scoop install supabase`. Docker is only needed for the local copy of the database and for backups.
-
-1. In Supabase, create a project. Pick the Frankfurt region and save the database password somewhere safe.
-2. Copy the project ref from the dashboard address: `supabase.com/dashboard/project/<project-ref>`.
-3. In a terminal in this folder, run:
-
-   ```powershell
-   supabase login
-   supabase link --project-ref <project-ref>
-   supabase db push --dry-run --remote
-   supabase db push --remote
-   ```
-
-   `--remote` matters: without it, version 3 of the tool targets a database on your own computer.
-4. Check it in the dashboard's SQL Editor. This should return 887:
-
-   ```sql
-   select count(*) from exercises;
-   ```
-5. Under Authentication, add yourself as a user, then turn off new sign-ups. You are the only user.
-
-## Local copy of the database (for testing changes)
-
-Start Docker Desktop first. The first start downloads a few GB.
+On another Windows PC: install Scoop, then `scoop install supabase`. Start Docker Desktop first; the first start downloads a few GB.
 
 ```powershell
-supabase start      # local Supabase with all migrations applied; prints local URLs
+supabase start      # local Postgres with all migrations applied
 supabase test db    # runs the checks in supabase/tests
-supabase db reset   # rebuild the local database from the migrations
+supabase db reset   # rebuild it from the migrations
 supabase stop       # stop it (data is kept)
 ```
 
-Test a new migration here before `supabase db push --remote`.
+## Commands
+
+```powershell
+npm install          # once
+npm start            # the app in Expo Go (scan the QR code)
+npm test             # tests
+npm run eval         # evals, with a score table
+npm run check        # type check, tests, evals and database tests, with a summary
+npm run build:web    # the web app (iPhone Home Screen) into dist/, works offline
+npm run tokens       # regenerate src/design/tokens.ts after refreshing tokens.json
+```
 
 ## Next step
 
-Milestone 0 in [docs/SPEC.md](docs/SPEC.md#10-milestones): create the app and write the tests and evals first, then (M1) prove it opens offline on your iPhone and build the design system.
+Finish milestone 1 on your phone: the Expo Go and web app route checks and approving the look (steps in [docs/SPEC.md](docs/SPEC.md#12-what-has-been-tested)). Review the alternatives draft in `evals/alternatives.jsonl` (set `reviewed` to true as you go).
 
 ## Licence
 

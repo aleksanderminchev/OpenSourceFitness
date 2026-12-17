@@ -1,6 +1,6 @@
 # FitnessTracker: spec and plan
 
-Written 16 December 2026, updated 17 December 2026 (timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing and collaboration, free distribution as open source). Prices and limits were checked on those days and can change.
+Written 16 December 2026, updated 17 December 2026 (timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
 
 ## 1. Goal
 
@@ -12,8 +12,9 @@ Free and open source: anyone can put it on their phone without an app store and 
 
 - You are the first user and the defaults are tuned for you, but anyone can use it; each person's data is their own (4.15).
 - Mostly strength training, with some cardio and stretching.
-- Kilograms and metres to start; pounds and miles are a setting (Units, section 5).
+- Metric or imperial, swapped any time (4.16). The starting unit is guessed from the phone's region.
 - Windows PC, no Mac, and no wish to pay Apple 99 USD a year. No app store for anyone else either.
+- **No accounts at all:** no sign-up, no sign-in, no email, no password. The app works on the device it is installed on and keeps everything there (section 6).
 
 ## 2. Decisions
 
@@ -26,16 +27,19 @@ Free and open source: anyone can put it on their phone without an app store and 
 | Swift / SwiftUI | Best iPhone feel, but needs a Mac. |
 | Flutter | Also needs macOS to build for iPhone, and has no official equivalent of Expo Go. |
 
-### Database: Supabase
+### Database: on the device
 
-| Option | Free plan | Verdict |
+| Option | Cost | Verdict |
 |---|---|---|
-| **Supabase** | 500 MB, 2 projects, login included. Pauses after about a week with little activity; you resume it by hand. No automatic backups. | **Chosen.** Plain Postgres, login and API in one place, and well documented with Expo. |
-| Neon | 1 GB per project, login included. Sleeps when idle and wakes by itself. 6-hour restore window. | Runner-up. Better if the pausing becomes annoying. It is also Postgres, so the tables would move; the login and access rules would need rework. |
-| Firebase | Not compared in detail | Document database. "Best set for this exercise" style questions suit SQL better. |
-| On-phone only (SQLite) | Free | Simplest of all, but nothing is backed up if the phone is lost. |
+| **On the device (SQLite)** | Free | **Chosen (17 December 2026).** No accounts, no sign-up, no server to set up, pay for or keep awake. Works without signal by design. Backups are files you export (section 6) |
+| Supabase | Free plan: 500 MB, pauses after a quiet week | **Later, optional:** a backup and sync server you run yourself, which collaboration (4.14) would also need. The Postgres migrations and tests in `supabase/` stay as the reference schema the device database mirrors |
+| Neon, Firebase | Free plans | Not needed while nothing leaves the device |
 
-Size is not a concern: the exercise catalogue takes about 2 MB of the 500 MB.
+The exercise catalogue (about 2 MB) ships inside the app, so the first start needs no download.
+
+**Device ID.** On first start the app creates a random installation ID and keeps it in the device database. Every workout, set, saved workout and program is stamped with it, so a backup restored on a new phone, or merged with another, keeps track of where each record came from and never duplicates it. It is not a hardware ID: the iPhone web app has none, Apple's and Android's IDs change on reinstall or reset anyway, and a hardware ID would be a tracking identifier. Previous workouts are remembered because they are in the device's database; the ID never leaves the phone except inside a backup file.
+
+**What "only on this device" means:** deleting the app (or clearing the web app's site data) deletes its data. A backup file is the way to keep it and to move to a new phone.
 
 ### Exercises: free-exercise-db
 
@@ -51,11 +55,13 @@ Size is not a concern: the exercise catalogue takes about 2 MB of the 500 MB.
 | Android (everyone) | A signed APK from GitHub Releases, or the web app | Free; Google's developer verification applies to the APK (4.15) |
 | Your iPhone while building | Expo Go | Free |
 
-The details, limits and where people's data lives are in 4.15. Collaboration (4.14) needs people on the same server.
+The details and limits are in 4.15. Collaboration (4.14) needs a server, so it is Later.
 
 ## 3. How it runs on your iPhone while building it
 
 How other people get the finished app is in 4.15.
+
+The Expo account below is only for you as the developer (and for invited testers, 4.15). People who use the app never make an account.
 
 | When | How | PC needed? |
 |---|---|---|
@@ -73,7 +79,7 @@ Know these before starting:
 
 ### v1
 
-1. **Sign in** once with email and password, and stay signed in.
+1. **No sign-in:** the app opens straight on the Workout tab. Everything stays on this device; **Backup** exports it all to one file and restores it (section 6).
 2. **Exercise list:** grouped by body part; search by name, filter by movement, equipment and muscle; read instructions (4.10).
 3. **How to do it:** a YouTube link for every exercise, and a short "feel it" text on where and how to feel it most (4.5).
 4. **Alternatives and substitutions:** other exercises with the same movement and muscles, and **Swap** mid-workout or in a plan, for this workout only or from now on (4.6, 4.11).
@@ -90,12 +96,13 @@ Know these before starting:
 15. **Works without signal** during a workout (section 6).
 16. **Programs:** multi-week plans in blocks, weeks and days, each exercise with sets, rep range, RIR, rest, technique and substitutes (4.12).
 17. **Import a plan from Excel or CSV,** messy coaching spreadsheets included. Large files are streamed, never loaded whole (4.13).
-18. **Share and collaborate:** share a copy of a workout or program by link or file; invite people on the same server to view or edit it, live (4.14).
-19. **Free for anyone:** a web app for iPhone and an APK for Android, no store and no fees; data on the phone, or on your own server (4.15).
+18. **Share a copy** of a workout or program by link or file; no server involved (4.14).
+19. **Free for anyone:** a web app for iPhone and an APK for Android, no store, no fees, no accounts (4.15).
+20. **Metric or imperial:** swap the whole app between kg and km, and lb and mi, any time, even mid-workout; or one exercise only, for lb dumbbells in a kg gym (4.16).
 
 ### Later
 
-Progress charts and personal records, CSV export, body weight, Apple Health (needs a paid Apple account or a Mac), a hand-tagged load curve (where each exercise is hardest) to sharpen alternatives, a light theme, importing numbers already logged in a spreadsheet as history, exporting a program back to CSV.
+Progress charts and personal records, CSV export, body weight, Apple Health (needs a paid Apple account or a Mac), a hand-tagged load curve (where each exercise is hardest) to sharpen alternatives, a light theme, importing numbers already logged in a spreadsheet as history, exporting a program back to CSV, an optional backup and sync server you run yourself (anonymous per device: still no email or password), live collaboration (4.14), a server push for the rest alert on a locked iPhone.
 
 ### 4.1 Rest timer and break timer
 
@@ -433,7 +440,7 @@ A name is never matched without asking to an exercise of another pattern or kind
 - **Saving:** fix those, then **Create program**.
 
 **Your file stays yours.**
-- **Where it is kept:** the file and the program stay in your account.
+- **Where it is kept:** the program stays on this device; the file is not kept.
 - **Copyright:** paid programs are copyrighted, so the importer is for your own copy. Such files never go into the public repository or its tests (section 8).
 
 **Plans written by hand** are best typed straight into the easy structure above.
@@ -442,7 +449,7 @@ A name is never matched without asking to an exercise of another pattern or kind
 
 Nothing is shared unless you share it. Two ways, for different needs:
 
-**Share a copy** (works for everyone, on any server or none)
+**Share a copy** (v1; needs no server and no account)
 
 - **What:** a saved workout, a program, or a finished workout.
 - **How:** **Share** in its menu gives a link and a file. The link carries the workout or program itself, compressed into the part after `#`, which browsers never send to any server. Opening it shows a read-only page in the web app with **Add to my workouts**. Programs too large for a link (over about 50 KB compressed) are shared as a file.
@@ -450,7 +457,7 @@ Nothing is shared unless you share it. Two ways, for different needs:
 - **Custom exercises** travel inside the share and are added as custom exercises on the other side, matched first against their catalogue (4.13).
 - The copy is independent: later changes on either side stay on that side.
 
-**Collaborate** (people on the same server, section 2)
+**Collaborate: Later, not in v1.** It needs a shared server and a way to tell people apart, and v1 has neither (no accounts, section 2). The design, for when it comes:
 
 - **Invite** people to a saved workout or a program as **viewer** (sees it, can copy it, starts workouts from it) or **editor** (also changes it). Invites are a link or a code, with an expiry (7 days to start) and a use limit; you can revoke them.
 - **Live edits:** changes made by editors appear on everyone's phone within seconds (Supabase Realtime), each marked with who made it and when ("changed by Sam · 2 min ago").
@@ -482,7 +489,7 @@ The app is free and open source, and installs on a phone without any app store a
 
 | Route | Who | How | Limits |
 |---|---|---|---|
-| **Web app beta** | Anyone with the link | Cloudflare Pages gives every branch its own address; a `beta` branch is the test version, added to the Home Screen next to the normal one | Its data is separate from the normal web app's unless both use a server. Same web-app limits as below |
+| **Web app beta** | Anyone with the link | Cloudflare Pages gives every branch its own address; a `beta` branch is the test version, added to the Home Screen next to the normal one | Its data is separate from the normal web app's; move it with a backup file. Same web-app limits as below |
 | **Expo Go, as members** | A small group you invite | Move the project into a free Expo organisation and invite testers (they need an Expo account; members are unlimited on the free plan). They install Expo Go from the App Store, sign in and open the project; `eas update` to a `beta` branch reaches them | Expo Go only opens projects of an organisation you belong to (May 2026), so this is for people you know, not the public. Free plan: updates reach 1,000 monthly active users. Testers must keep Expo Go current with the project's SDK. The full native app: notifications and haptics work |
 | TestFlight | — | Needs the paid Apple account | Not used |
 
@@ -493,9 +500,9 @@ The app is free and open source, and installs on a phone without any app store a
 | Offline after the first visit (service worker); data in the phone's storage | Run code while the phone is locked or the app is in the background |
 | Home Screen icon, full screen | Local notifications: a rest timer alert with the phone locked needs a push from a server (below) |
 | Keep the screen awake during a workout (Screen Wake Lock) | Vibration (Safari has no vibration API): the alert is sound and colour |
-| Web push from a server, once you allow it from inside the installed app | Install prompts: the person adds it by hand; the site shows how |
+| Web push, but only from a server (none in v1) | Install prompts: the person adds it by hand; the site shows how |
 
-**Rest alert with the phone locked, on the web app:** when the rest timer starts, the app asks the server to send a push at the end time (a small Supabase Edge Function with a scheduled job). Without a server, or without permission, the screen stays awake and the alert sounds when the time is up. On the Android APK, local notifications work as planned (4.1).
+**Rest alert on the web app:** v1 has no server, so the screen stays awake during a workout and the alert sounds when the time is up. A locked iPhone would need a push from a server (Later). On the Android APK, local notifications work as planned (4.1).
 
 **Android's developer verification:** Google now requires apps installed outside the Play Store to come from a verified developer: enforced in Brazil, Indonesia, Singapore and Thailand since September 2026 and worldwide from 2027. Unverified apps can still be installed through Android's one-time *advanced flow* (developer options, a restart and a 24-hour wait) or with ADB. Before the first public release, register the project's signing key with Google's verification; check the rules and fees then (developer.android.com/developer-verification), as they have been changing. The web app is unaffected.
 
@@ -504,20 +511,12 @@ The app is free and open source, and installs on a phone without any app store a
 | Part | Phone (Expo Go, APK) | Web app |
 |---|---|---|
 | On-phone database | `expo-sqlite` | `expo-sqlite` for web (alpha; needs the COOP and COEP headers, so the host must let us set headers). Fallback if it proves unreliable in M1: IndexedDB behind the same storage interface |
-| Rest timer alert | Local notification, vibration | Screen kept awake, sound; push from the server when locked |
+| Rest timer alert | Local notification, vibration | Screen kept awake, sound |
 | Haptics | `expo-haptics` | None |
 | File import (4.13) | `expo-file-system` file handle | The browser's `File.stream()`; the same parser |
 | Hosting | — | Cloudflare Pages (free, allows custom headers); GitHub Pages cannot set headers |
 
-**Where the data lives** (new people choose on first start; can change later):
-
-| Mode | For | Notes |
-|---|---|---|
-| **This phone only** (the default) | Trying it, or anyone who wants no account | Nothing to set up. Backup and moving phones by an export file. Share-a-copy works; collaboration does not |
-| **Your own server** | Backup, several devices, collaboration | A Supabase project: a free supabase.com project, or self-hosted Supabase with Docker. Set up once by URL and public key, or by scanning a QR code from someone who runs one. The README walks through it |
-| **A public server run by the project** | Not planned | Running one means paying for it, keeping it up and being responsible for other people's health data. Can be added later |
-
-You keep your own Supabase project as now. People who want to collaborate join the same server, for example one run by a gym, a coach, or one of a group of friends.
+**Where the data lives:** on the device, for everyone (section 2). No accounts, no sign-up, no server, nothing to choose on first start. Each person backs up with an export file; Android's own Auto Backup also copies the APK's data to the person's Google account if they have it on. A public server run by the project is not planned: it would cost money and make the project responsible for other people's health data.
 
 **What the project publishes**
 
@@ -525,9 +524,40 @@ You keep your own Supabase project as now. People who want to collaborate join t
 - **Not:** secrets (`.env`), anyone's data, paid programs (`imports/private/` is git-ignored), the service-role key.
 - **Exercise data:** free-exercise-db's text is public domain; its images stay out (section 2).
 - **Licence:** MIT (`LICENSE`), decided 17 December 2026. The exercise data keeps its own licence (Unlicense).
-- **Privacy:** no analytics, no ads, no tracking, no accounts with the project. Data goes only to the server the person chooses. A short privacy note in the README and in the app says so.
+- **Privacy:** no analytics, no ads, no tracking, no accounts. Data never leaves the phone except in a backup file the person exports or a copy they share. A short privacy note in the README and in the app says so.
 - **Releases:** each version tag makes GitHub Actions run the checks, build the signed APK and the web app, publish the APK with its checksum, and deploy the web app. A changelog per release.
 - **Design system:** the Claude design system stays the place to design; its `tokens.json` is copied into the repository (`src/design`) so anyone can build the app.
+
+### 4.16 Metric and imperial swap
+
+Swap the whole app between **metric** (kg, km) and **imperial** (lb, mi) at any time. Nothing stored changes, so swapping back shows exactly what was there.
+
+**Where to swap**
+
+- **Settings → Units:** a two-way switch, *Metric · kg, km* or *Imperial · lb, mi*. Under it, **Set separately** lets weight and distance differ (lb for lifting, km for running).
+- **In a workout:** tap the **kg** (or **lb**) column header of any exercise card. A small menu offers **Show everything in lb** and **Only this exercise in lb**. Two taps, so it never swaps by accident.
+- **Only this exercise:** for gear in the other unit, such as lb dumbbells in a kg gym. That exercise's card shows its unit in the header ("lb") and keeps it until you change it back. Its history, averages and suggestions show in that unit too.
+
+**The starting unit**, with no question asked on first start:
+
+1. The phone's own setting, where the app can read it (`expo-localization` on iPhone and Android in Expo Go and the APK).
+2. On the web app the browser does not say, so the region in its language decides: United States, Liberia and Myanmar start imperial.
+3. Otherwise metric.
+
+**What changes when you swap**
+
+| Where | Shown as |
+|---|---|
+| Previous column, history, averages, e1RM, volume | The exact conversion, to one decimal and without a trailing ".0": 100 kg → 220.5 lb |
+| Planned weight pre-filled from last time or a suggestion | Rounded to your weight step in the new unit, because plates and stacks come in steps: 100 kg → 220 lb with a 5 lb step |
+| A number you are typing | Converted as it stands; sets already logged stay as logged |
+| Weight step | Each unit keeps its own: 2.5 kg and 5 lb to start, both changeable |
+| Drop-set weights (4.8) | Worked out in the shown unit and rounded down to its step |
+| Distances | km ↔ mi, to two decimals |
+| Body weight, plate-free exercises | Unchanged: no weight shown |
+| Imports (4.13), backups, shared copies (4.14) | Imports convert to your unit; backups and shares carry kg, and the other side sees its own unit |
+
+**Under the hood:** weights are stored in kg and distances in metres, as in section 5's Units note. A weight typed in lb is stored precisely enough to show back exactly as typed (tested from 0.5 to 2,000 lb in 0.5 lb steps). VoiceOver reads the unit in full ("220 pounds").
 
 ### Not planned
 
@@ -566,16 +596,18 @@ Active workout is the screen that matters. Rules: log a repeated set in **one ta
 
 **Set rows** have four columns: **Set** (number, or W for warm-up, F for to failure), **Previous** (last time's kg × reps), **kg** and **Reps** (planned, editable), then the tick that logs the set. A small header row names them. No summary sentences on the card.
 
-**Settings** (a gear on the Workout tab): **where your data lives** (this phone only, or your server; 4.15), **units** (metric: kg and km; or imperial: lb and mi; metric to start), default rest, warm-up rest, pause inside a superset, start the rest timer by itself, weight step (in your unit), first day of the week, drop step (20 to 30 %), rest-pause pause (10 to 20 s), **colour-blind safe colours** (section 9).
+**Settings** (a gear on the Workout tab): **backup** (export now, restore from a file, monthly reminder), **units** (metric or imperial, or weight and distance separately; 4.16), default rest, warm-up rest, pause inside a superset, start the rest timer by itself, weight step (in your unit), first day of the week, drop step (20 to 30 %), rest-pause pause (10 to 20 s), **colour-blind safe colours** (section 9).
 
-**Units.** Every weight and distance shows in your unit, and you type in your unit. Underneath, weights are stored in kg as now, to two decimals, which is enough for a weight typed in lb to show back exactly (185 lb is stored as 83.91 kg and shown as 185 lb). Averages, e1RM and suggestions are worked out in kg and shown in your unit; equipment factors have no unit. The weight step is in your unit: 2.5 kg or 5 lb to start. Changing the setting later only changes what you see, never what is stored.
+**Units** (the swap itself is 4.16). Every weight and distance shows in your unit, and you type in your unit. Underneath, weights are stored in kg as now, to two decimals, which is enough for a weight typed in lb to show back exactly (185 lb is stored as 83.91 kg and shown as 185 lb). Averages, e1RM and suggestions are worked out in kg and shown in your unit; equipment factors have no unit. The weight step is in your unit: 2.5 kg or 5 lb to start. Changing the setting later only changes what you see, never what is stored.
 
 ## 6. Data
 
+Everything lives in the device's SQLite database (`expo-sqlite`; on the web app, its web build or IndexedDB, 4.15). The tables below mirror the Postgres schema in `supabase/migrations`, which stays as the reference and as the base for the optional server later. On the device there is one person, so tables carry `device_id` (section 2) instead of a user, and there are no access rules.
+
 ```mermaid
 erDiagram
-  USERS ||--o{ WORKOUTS : logs
-  USERS ||--o{ EXERCISES : "adds custom"
+  DEVICE ||--o{ WORKOUTS : logs
+  DEVICE ||--o{ EXERCISES : "adds custom"
   WORKOUTS ||--o{ WORKOUT_EXERCISES : contains
   EXERCISES ||--o{ WORKOUT_EXERCISES : "used in"
   WORKOUT_EXERCISES ||--o{ SETS : has
@@ -588,9 +620,9 @@ erDiagram
 | `workout_exercises` | Which exercises, in which order, rest time (s), superset group |
 | `sets` | Reps, weight (kg), time (s), distance (m), warm-up flag, time logged |
 | `user_settings` | One row each: default rest, superset pause, timer auto-start, weight step, first day of the week |
-| `exercise_session_stats` (view) | One row per exercise per finished workout: working sets, average reps and weight, top weight, best e1RM, volume. Read-only; follows the same access rules |
+| `exercise_session_stats` (view) | One row per exercise per finished workout: working sets, average reps and weight, top weight, best e1RM, volume. Worked out on the device |
 
-The phone downloads `exercise_session_stats` and adds rows itself when a workout finishes, so averages and suggestions (4.3) work without signal. Like the catalogue, it comes in pages of 1,000.
+Session stats are worked out on the device when a workout finishes, so averages and suggestions (4.3) are instant and need no signal.
 
 **Planned for M2** (a new migration, with its tests written first):
 
@@ -610,7 +642,8 @@ The phone downloads `exercise_session_stats` and adds rows itself when a workout
 | `workout_exercises`: `substituted_for` | The exercise this one replaced, if any (4.11) |
 | `workouts`: `routine_id` | Which saved workout a workout was started from, for "last done" |
 | `sets`: `kind` (`normal`, `drop`, `rest_pause`), `parent_set_id`, `to_failure`, `partial_reps` | Drops and mini-sets are their own rows pointing at their top set; `partial_reps` is the counter's extra reps (4.8) |
-| `user_settings`: `units` (`metric` or `imperial`); `weight_step_kg` becomes `weight_step`, in your unit | The Units setting (section 5) |
+| `user_settings`: `weight_unit` (`kg` or `lb`), `distance_unit` (`km` or `mi`); `weight_step_kg` joined by `weight_step_lb` (5 to start) | The swap and each unit's own weight step (4.16) |
+| `exercise_notes`: `weight_unit` | One exercise shown in the other unit (4.16) |
 | `user_settings`: `drop_percent` (20–30, 25 to start), `rest_pause_s` (10–20, 15 to start), `warmup_rest_s` (60 to start) | The settings in 4.8 and the warm-up rest in 4.1 |
 | `sets`: `rest_after_s` | The planned rest after this set when it differs from the exercise's (4.1). The rest actually taken still comes from the times sets were logged |
 | `routine_exercises`: `rest_after_s smallint[]` | A saved workout's rest pattern, one value per gap |
@@ -626,7 +659,7 @@ The phone downloads `exercise_session_stats` and adds rows itself when a workout
 | `exercise_aliases` (new) | A name from a file and the exercise you matched it to, so the next import asks less. Your rows only |
 | `import_mappings` (new) | A file's header row and how you mapped its columns |
 
-**Planned for M8** (sharing and collaboration, a new migration with its tests written first; the access rules are the riskiest part of the project, so every rule gets pgTAP tests for owner, editor, viewer, outsider and signed out):
+**Later: the optional server and collaboration** (not in v1; a new migration with its tests written first. The access rules would be the riskiest part, so every rule gets pgTAP tests for owner, editor, viewer, outsider and signed out. People would be anonymous accounts per device, never email and password):
 
 | Change | Holds |
 |---|---|
@@ -650,16 +683,17 @@ The phone downloads `exercise_session_stats` and adds rows itself when a workout
 
 These types were worked out by rule from the source data, not checked one by one. Expect to correct a few.
 
-**Access rules.** Every table has row level security. You can read the catalogue and only your own data. Signed-out visitors can read nothing. An exercise with history cannot be deleted, only archived.
+**On the device** an exercise with history cannot be deleted, only archived. The Postgres reference schema keeps row level security (you see only your own rows; signed-out visitors nothing) for the later server.
 
-**Without signal**
+**Without signal:** everything works, because nothing needs a server. Only video links, Google Sheets links (4.13) and opening a shared link in a browser need signal.
 
-- The exercise list is cached on the phone. Supabase returns at most 1,000 rows per request by default and the catalogue is already 887, so load it in pages.
-- The active workout is saved on the phone after every change.
-- On finish it goes into an upload queue, which retries when the app opens or signal returns.
-- The phone creates all ids, so uploading twice cannot create duplicates.
-- Your own workouts have one writer, you, so they need no conflict handling. Shared workouts and programs (4.14) take the later edit per field and keep the other in their Activity list.
-- In *this phone only* mode (4.15) there is no upload: the phone's database is the only copy, so the app reminds you to export a backup monthly.
+**Saving and backups**
+
+- The active workout is saved to the device database after every change, so closing the app or a crash loses nothing.
+- **Backup** writes everything (workouts, saved workouts, programs, custom exercises, notes, settings and the device ID) to one compressed file, shared to Files, iCloud Drive, Google Drive or email. The app reminds you monthly.
+- **Restore** reads a backup and merges it by id: restoring twice adds nothing, and a backup from another device is added alongside.
+- The phone creates all ids, so merging can never duplicate a record.
+- The device database has its own numbered migrations (SQLite's `user_version`), run once each on start.
 
 ## 7. Technical choices
 
@@ -667,13 +701,16 @@ These types were worked out by rule from the source data, not checked one by one
 |---|---|
 | Project | `npx create-expo-app@latest --template default@sdk-58` |
 | Navigation | Expo Router (included in the template) |
-| Supabase client | `@supabase/supabase-js`; Realtime for live edits to shared items (4.14) |
+| Device database | `expo-sqlite` with numbered migrations in `src/db`, mirroring `supabase/migrations`; the catalogue shipped as a bundled file. Tests run the same migrations on Node's built-in `node:sqlite` |
+| Backup files | One compressed JSON file (`fflate`), shared through the system share sheet |
+| Supabase client | Later only, for the optional server |
 | On-phone storage | `expo-sqlite` |
 | State | React state and context; add a library only when it hurts |
 | Styling | React Native `StyleSheet`, dark theme first |
 | Timer alerts | `expo-notifications` (local only), `expo-haptics` |
 | History calendar | Own component, no library |
 | Video links | `expo-web-browser`, or the YouTube app through `Linking` |
+| Units | `expo-localization` for the starting unit (works in Expo Go and on the web) |
 | File import | `expo-document-picker`; `expo-file-system` file handles for reading in chunks; `fflate` (streaming unzip) and `saxes` (streaming XML) for `.xlsx`; our own CSV tokenizer. All plain JavaScript, so they work in Expo Go |
 | Design system | Own tokens and components in `src/design` (section 9) |
 | Tests and evals | Jest with the `jest-expo` preset, React Native Testing Library, pgTAP for the database (section 8) |
@@ -714,19 +751,19 @@ Written **before** the code they check. Each milestone starts by adding its test
 | Rest timer (4.1) | Which rest length applies to each gap (that gap, the same gap last time or in the saved workout, warm-up rest, the exercise's rest, default); Set all gaps; the rest taken per gap; the end time survives the app being paused; ±15 s and Skip; the notification is cancelled on Skip; compact by default, and the compact or full choice is remembered |
 | Calendar (4.4) | Month grid for a month starting on any weekday, with Monday or Sunday first; a workout started at 23:50 lands on its own day; the summer time change; months with no workouts |
 | Video links (4.5) | Search link encoding (names with "/", "&", "'"); a pinned video beats a chosen one, which beats search |
-| Upload queue and "last time" | Uploading twice stores once; retry after failure; last time ignores unfinished workouts |
+| Device database and backup | Migrations run in order, once; the device ID is made once and kept; a backup restores exactly; restoring twice adds nothing; a backup from another device merges by id; an interrupted restore changes nothing; last time ignores unfinished workouts |
 | Design system (9) | Every text and background pair meets its contrast ratio in both themes; done and danger differ in hue family in the colour-blind theme; no colour codes outside the tokens file; every component renders and has an accessibility label; with Reduce Motion every duration is 0 |
 | Exercise categories (4.10) | In place as pgTAP: every built-in exercise has a body part and a pattern; spot checks of patterns and fixes; Smith machines are their own kind; custom exercises get body part and resistance; an unknown pattern is refused |
 | Substitution (4.11) | The order of offers; *this workout only* leaves the saved workout alone; *from now on* changes only the remaining weeks and makes the old exercise the first substitute; logged sets stay with the old exercise; averages never mix two exercises; a choice slot remembers the answer |
 | Programs (4.12) | Finishing moves to the next day; skip, repeat, jump; rest days; RPE becomes RIR; each technique becomes the right set kind |
-| Units (section 5) | 185 lb shows back as 185 lb after storing; 2.5 lb steps round-trip; suggestions round down to a 5 lb step in imperial; switching units changes no stored value |
+| Metric and imperial swap (4.16) | 185 lb shows back as 185 lb after storing; 2.5 lb steps round-trip; swapping and swapping back shows identical numbers; history shows exact conversions, pre-filled weights round to the step; each unit keeps its own step; a per-exercise unit beats the app's; weight and distance set separately; starting unit from the phone, from the web region (en-US imperial, en-GB metric), else metric; switching changes no stored value |
 | Import readability (4.13) | The template reads 100 %; a sheet of random text and a sheet that is only notes are refused under 10 % with reasons and the template; no exercise rows or no sets/reps column is refused at any score; 10–60 % opens the raw grid; lb → kg for metric and lb kept for imperial, kg → lb for imperial, unit-less weights follow the file |
 | Import parsing (4.13) | CSV: quotes, line breaks inside quotes, a field split across chunks at every byte position, BOM and UTF-16, semicolons and tabs, decimal commas. XLSX: shared and inline strings, merged cells, dates read back as ranges from their format, numbers like 2.0. Layout: stacked headers, repeated week headers, carried-down day names, rest days, block and week rows. Values: every form in the 4.13 table. Name matching: abbreviations, brackets, never a different pattern without asking |
 | Import streaming (4.13) | A generated 50 MB CSV and a generated 50 MB XLSX parse with peak memory under 50 MB; progress only goes up; Cancel stops within one chunk and saves nothing; files over the limits are refused early |
 | Share a copy (4.14) | A link round-trips a program exactly; nothing after `#` reaches a server; too large falls back to a file; custom exercises arrive as custom exercises; logged numbers never travel with a plan |
-| Collaboration (4.14) | pgTAP for every access rule and role (owner, editor, viewer, outsider, signed out); expired, used-up and revoked invites refused; viewers cannot edit; logs visible to editors only when shared; later edit wins and the other lands in Activity; restore; leaving keeps a copy |
+| Collaboration (4.14, Later) | pgTAP for every access rule and role (owner, editor, viewer, outsider, signed out); expired, used-up and revoked invites refused; viewers cannot edit; logs visible to editors only when shared; later edit wins and the other lands in Activity; restore; leaving keeps a copy |
 | Web app and APK (4.15) | The web build loads with the network off after one visit; the storage interface passes the same tests on `expo-sqlite` and the web store; the rest alert falls back to sound with the screen kept awake; the APK's update check compares versions correctly |
-| Database | pgTAP in `supabase/tests`, one file per migration (two are in place) |
+| Reference database | pgTAP in `supabase/tests`, one file per migration (two are in place); keeps the Postgres schema the device mirrors correct for the later server |
 
 ### Evals
 
@@ -781,6 +818,7 @@ Built **before** any real screen, so every screen is made from the same parts.
 |---|---|
 | Button | Primary, secondary, quiet, danger; with a loading state |
 | Number field | Weight and reps: tap to type, or − and + by the weight step; large digits |
+| Units switch *(to design)* | The Settings switch (metric or imperial, set separately) and the column-header menu in a workout (4.16) |
 | Set row | One set in four columns (Set, Previous, kg, Reps) and a tick that logs it in one tap; rest chips between rows, each gap its own length |
 | Exercise card | Header with ≡ handle, name, ⓘ and Swap; then the set rows with rest chips between them. A suggestion line only for an exercise never done before; no last-time or average lines |
 | Superset bracket | Joins cards, with the A1 / A2 labels and the group colour |
@@ -811,23 +849,23 @@ Built **before** any real screen, so every screen is made from the same parts.
 
 Each one ends with something you can check on the phone or on the PC.
 
-- [ ] **M0: tests and evals first.** Create the app (section 7) and set up Jest, the eval runner and the commands in section 8. Write the tests in section 8 against empty functions, and the first eval cases: the alternatives draft for you to correct, made-up weight cases, the feel-it rules.
+- [x] **M0: tests and evals first.** *(Done 17 December 2026; see section 12.)* Create the app (section 7) and set up Jest, the eval runner and the commands in section 8. Write the tests in section 8 against empty functions, and the first eval cases: the alternatives draft for you to correct, made-up weight cases, the feel-it rules.
   *Done when `npm run check` runs, the tests fail for the right reasons, and the eval table prints.*
 - [ ] **M1: prove the route, then the design system.** Publish the almost empty app with `eas update`, shut down the PC, and open it on mobile data. **Then switch on flight mode, close the app fully and reopen it.** If either fails, choose a fallback from section 3 before building more. **Also prove the public iPhone route:** export the web build, host it, add it to the Home Screen, then flight mode and reopen; check `expo-sqlite` on the web there. Then section 9: approve the look, build tokens and components, the showcase screen.
   *Done when the showcase works offline on the phone and the design tests pass.*
-- [ ] **M2: exercises.** Create the Supabase project and load the exercises (README). Categories (4.10: migration and tests done; the eval still to label). Sign in, body-part groups, search, filters, details, video links, feel-it text (drafted, checked, loaded), alternatives, custom exercises, offline cache.
+- [ ] **M2: exercises.** The device database with the catalogue shipped in the app, and the device ID. Categories (4.10: done in the reference schema; the eval still to label). Body-part groups, search, filters, details, video links, feel-it text (drafted, checked, loaded), alternatives, custom exercises, offline cache.
   *Done when the alternatives, categories, feel-it and link evals pass.*
-- [ ] **M3: log a workout.** Active workout saved on the phone, "last time" values, upload on finish, rest timer, break timer, supersets, Swap and substitutes (4.11), settings, saved workouts, drop sets, rest-pause sets, the past-failure counter, moving and minimising.
-  *Done when a full workout started from a saved workout, with a drop set and a rest-pause set, logged in flight mode, appears once, and only once, in Supabase, and the rest timer alerts you with the phone locked.*
+- [ ] **M3: log a workout.** Active workout saved on the device, "last time" values, backup and restore, rest timer, break timer, supersets, Swap and substitutes (4.11), settings, the metric and imperial swap (4.16), saved workouts, drop sets, rest-pause sets, the past-failure counter, moving and minimising.
+  *Done when a full workout started from a saved workout, with a drop set and a rest-pause set, logged in flight mode, survives force-closing the app and restarting the phone, restores exactly from a backup file, and the rest timer alerts you with the phone locked (in Expo Go).*
 - [ ] **M4: averages and suggestions.** Session summaries on the phone, averages on each exercise, suggested starting weight with its source.
   *Done when the suggested-weight eval passes and an exercise you have never done shows a suggestion you judge sensible at the gym.*
 - [ ] **M5: history calendar.** Month calendar, day list, detail with rest taken, edit, delete, repeat.
 - [ ] **M6: programs and import.** Programs (4.12), then the importer (4.13): the streaming CSV and XLSX readers with their tests first, then layout reading, column and name matching, the preview, Google Sheets links.
   *Done when the import eval passes, the streaming tests pass on 50 MB files, and your own 12-week sheet imports on the phone with only the names it asks about to fix.*
 - [ ] **M7: use it for two weeks.** Fix what annoys you, add real cases to the suggested-weight eval, review feel-it text.
-- [ ] **M8: sharing and collaboration.** Share a copy by link and file, then members, invites, live edits, Activity, log sharing (4.14).
-  *Done when the access-rule tests pass for every role, and two phones edit one program live, one of them offline for a while.*
-- [ ] **M9: public release.** Licence, privacy note, self-hosting guide, first-start choice of where data lives, the web app on Cloudflare Pages, the signed APK from GitHub Actions, Android developer verification, the web push rest alert (4.15).
+- [ ] **M8: share a copy.** Share a saved workout, program or finished workout by link and file; open a link in the web app; add it (4.14). Collaboration stays in Later.
+  *Done when a program shared from your phone opens on another phone with no account and no server, exactly as sent.*
+- [ ] **M9: public release.** Licence (done: MIT), privacy note, the web app on Cloudflare Pages, the signed APK from GitHub Actions, Android developer verification (4.15).
   *Done when someone else installs it from the README alone, on an iPhone and an Android phone, without your help.*
 - Then pick from "Later".
 
@@ -836,9 +874,8 @@ Each one ends with something you can check on the phone or on the PC.
 | Risk | Plan |
 |---|---|
 | Published app will not open offline in Expo Go | Tested at the start of M1, before any feature is built |
-| Expo Go moves to a new SDK and the app stops opening | Upgrade with `npx expo install expo@latest --fix`; logged data is safe in Supabase |
-| Supabase pauses after a quiet week | Resume it in the dashboard. Finished workouts wait in the phone's queue meanwhile |
-| No automatic backups | Monthly: `supabase db dump --remote --data-only -f backups/data.sql` (needs Docker running), or CSV export from the dashboard |
+| Expo Go moves to a new SDK and the app stops opening | Upgrade with `npx expo install expo@latest --fix`; logged data stays in the device database (keep a backup before upgrading) |
+| The phone is lost, reset, or the app deleted, and the data with it | Backup file with a monthly reminder; save it to iCloud Drive or Google Drive; on the APK, Android's Auto Backup too |
 | Expo Go becomes too limiting | Paid Apple account; same code, own app |
 | Rest timer notification does not arrive in Expo Go | Tested in M3. Vibration while the app is open still works |
 | A suggested weight is far off | It is labelled and never filled in by itself. Your own ratios replace the starting guesses as you log. The suggested-weight eval guards against overestimates |
@@ -847,14 +884,45 @@ Each one ends with something you can check on the phone or on the PC.
 | An import misreads a sheet | The preview shows how every column and name was read; nothing is saved until you confirm; the import eval covers hard layouts |
 | A big file freezes or crashes the app | Read in chunks with size limits, a memory test, and Cancel |
 | A paid program ends up in the public repository | Test files are generated; your own files live in a git-ignored folder |
-| A bug in the access rules shows someone's data to another person | Every rule tested for every role (M8); data on the phone only is the default; no public server |
+| A bug in the access rules shows someone's data to another person | Not a risk in v1: nothing leaves the device. If the server comes later, every rule is tested for every role first |
 | Android's verification rules tighten further | The web app works on Android too; register the signing key before the worldwide start in 2027 |
-| The web app on iPhone is weaker than an app (no code while locked, no vibration, storage) | Screen kept awake, server push for the rest alert, export reminders; tested in M1 before the rest is built |
+| The web app on iPhone is weaker than an app (no code while locked, no vibration, storage) | Screen kept awake, sound for the rest alert, backup reminders; tested in M1 before the rest is built |
 | `expo-sqlite` on the web is still alpha | Same storage interface with an IndexedDB fallback, chosen in M1 |
 | Running an open-source project takes time (issues, releases) | Releases are automated; no public server to run; contributions welcome but optional |
 | A spreadsheet's "6-8" was already turned into a date before upload | Read back from the cell's format; if the format is lost too, the preview flags dates in number columns for you to fix |
 
 ## 12. What has been tested
+
+**M1 so far, 17 December 2026.** Done on the PC; the two route checks need your phone (below).
+
+- **No template left:** every Expo and React image and screen is gone. The app icon (iPhone), the Android adaptive icon (foreground on `accent`, plus a monochrome layer), the splash and the favicon are rendered from the design system's logo files, kept as `assets/logo/*.svg`. The tab icons are drawn from the same shapes.
+- **Tokens:** `src/design/tokens.ts` is generated from the design system's `tokens.json` by `npm run tokens`.
+- **Components** in `src/design/components`: text styles, Button (four kinds, loading, disabled, compact), Card, Tag, Spinner, Skeleton, EmptyState, Toast, NumberField, set columns, SetRow, RestGap, RestTimerBar (compact), SearchField, Chip, List and ListRow, the logo mark and wordmark, tab icons. Theme switch (Dark, Colour-blind safe) and Reduce Motion are handled by `ThemeProvider`.
+- **Showcase** at `/design` (the **Design system** button on the Workout tab) shows each one with real-looking data and a theme switch.
+- **Screens:** three tabs (Workout, History, Exercises). Exercises already lists, searches and filters the 887 exercises by body part.
+- **Web app:** `npm run build:web` exports it with a service worker that caches all 42 files, a manifest, the Home Screen icon and Cloudflare headers. Checked in a browser on the PC: every screen renders as designed.
+- **Tests:** the 47 design-system tests pass (contrast in both themes, colour-blind hue split, Reduce Motion, no colour codes outside the tokens, every component renders with an accessibility label, in both themes). 124 others fail only as "not implemented", for later milestones.
+
+**Still to do in M1, with your phone:**
+
+1. *Expo Go route:* `npx eas-cli@latest login`, `eas init`, `eas update:configure`, then `eas update --branch main`. Shut down the PC, open the project in Expo Go on mobile data, then flight mode, close Expo Go fully and reopen.
+2. *Web app route:* put `dist/` on Cloudflare Pages (free; it reads `public/_headers`), open the address in Safari, Share → Add to Home Screen, open it once, then flight mode, close it and reopen. Check `expo-sqlite` there when the device database exists (M2).
+3. *Look:* open **Design system** on the phone and approve it, or say what to change.
+
+**Components still to build** as their screens need them: superset bracket and sheet (M3), break timer sheet and mini (M3), active workout and minimised bar (M3), saved workouts list (M3), drop and rest-pause sets and the past-failure counter (M3), substitute sheet (M3), units switch (M3), feel-it block and video button (M2), month calendar (M5), workout summary (M5).
+
+
+**M0, 17 December 2026.** The app was created from the SDK 58 template; Jest (`jest-expo`), the eval runner (`tsx`) and the commands in section 8 are set up. `npm run check` runs every step and prints a summary:
+
+- **Type check:** passes.
+- **Tests:** 152 in 19 files. 133 fail as they should, each with "Not implemented: <function> (SPEC x)", against 66 empty functions in `src/logic`, `src/import`, `src/db` and `src/design`. One fails on purpose: the Expo template's own colour codes, which M1 replaces. 4 pass (the shipped catalogue: 887 exercises, every one with a pattern and body part). 15 are listed as to-do for later milestones (streaming 50 MB imports, the web build, components).
+- **Evals:** the table prints. Alternatives (40 cases, my draft, `reviewed: false` until you correct it) and suggested weight (12 made-up cases) say "not implemented"; feel-it has its rules (`evals/feel-it.rules.json`) and no texts yet.
+- **Database tests:** 34 pass.
+
+The catalogue now ships as `src/data/exercises.json`, exported from the reference schema by `scripts/export-catalogue.mjs`.
+
+
+These tests cover the Postgres reference schema in `supabase/`, which the device database mirrors and the optional server would use. The device database gets its own tests in M2.
 
 Both database files were run on a local Postgres 16 with a stand-in for Supabase's login. They have **not** been run on a real Supabase project yet.
 
@@ -886,6 +954,7 @@ Also on 17 December 2026, the exercise categories migration was added and run, a
 - Supabase: [pricing](https://supabase.com/pricing), [pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [table access change](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically), [command line workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
 - Neon: [Neon vs Supabase free plans](https://neon.com/guides/neon-vs-supabase-free-plan) (written by Neon)
 - Exercises: [free-exercise-db](https://github.com/yuhonas/free-exercise-db)
+- Units: [Expo Localization (measurement system; null on the web)](https://docs.expo.dev/versions/latest/sdk/localization/)
 - File import: [Expo FileSystem (file handles)](https://docs.expo.dev/versions/latest/sdk/filesystem/), [Expo DocumentPicker](https://docs.expo.dev/versions/latest/sdk/document-picker/), [fflate (streaming unzip)](https://unpkg.com/fflate@0.8.4/README.md)
 - Distribution: [Expo Go loading changes, May 2026](https://expo.dev/changelog/expo-go-loading-changes-may-2026), [Android developer verification rollout](https://www.androidauthority.com/android-developer-verification-rollout-sideloading-flow-3653395/), [Android advanced flow](https://9to5google.com/2026/08/18/google-gradually-rolling-out-androids-advanced-sideloading-ahead-of-developer-verification/), [Web push for Home Screen web apps](https://webkit.org/?p=13878), [Apple: web push in web apps](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers), [expo-sqlite (web needs COOP/COEP)](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/)
 - Video check: [YouTube oEmbed](https://oembed.com/) (public address that answers for videos that exist)

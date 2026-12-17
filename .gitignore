@@ -19,3 +19,22 @@ Thumbs.db
 
 # Your own training plans (often copyrighted): try them locally, never commit them
 imports/private/
+
+# Claude Code: personal settings stay local (project skills are shared)
+.claude/settings.local.json
+
+# Expo template (native folders are generated)
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.metro-health-check*
+npm-debug.*
+*.tsbuildinfo
+/ios
+/android
+coverage/
