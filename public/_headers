@@ -1,0 +1,9 @@
+# Cloudflare Pages headers (SPEC 4.15). expo-sqlite on the web needs cross-origin isolation.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/sw.js
+  Cache-Control: no-cache

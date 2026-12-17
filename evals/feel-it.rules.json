@@ -1,0 +1,114 @@
+{
+  "minCues": 2,
+  "maxCues": 4,
+  "maxCueChars": 120,
+  "bannedMatch": "whole words, case ignored",
+  "banned": [
+    "push through the pain",
+    "through the pain",
+    "work through pain",
+    "no pain no gain",
+    "no pain, no gain",
+    "ignore the pain",
+    "cure",
+    "cures",
+    "heals",
+    "prevents injury",
+    "rehab",
+    "medical",
+    "diagnose"
+  ],
+  "muscleWords": {
+    "abdominals": [
+      "abs",
+      "abdominals",
+      "stomach",
+      "core",
+      "six-pack",
+      "obliques"
+    ],
+    "abductors": [
+      "abductors",
+      "outer hip",
+      "outer thigh",
+      "side of the glute",
+      "glute medius"
+    ],
+    "adductors": [
+      "adductors",
+      "inner thigh",
+      "groin"
+    ],
+    "biceps": [
+      "biceps",
+      "front of the upper arm"
+    ],
+    "calves": [
+      "calves",
+      "calf"
+    ],
+    "chest": [
+      "chest",
+      "pecs",
+      "pectorals"
+    ],
+    "forearms": [
+      "forearms",
+      "forearm",
+      "grip"
+    ],
+    "glutes": [
+      "glutes",
+      "glute",
+      "backside",
+      "bum",
+      "buttocks"
+    ],
+    "hamstrings": [
+      "hamstrings",
+      "hamstring",
+      "back of the thigh"
+    ],
+    "lats": [
+      "lats",
+      "latissimus",
+      "sides of the back",
+      "under the armpit"
+    ],
+    "lower back": [
+      "lower back",
+      "spinal erectors",
+      "erectors"
+    ],
+    "middle back": [
+      "middle back",
+      "mid-back",
+      "upper back",
+      "between the shoulder blades",
+      "rhomboids"
+    ],
+    "neck": [
+      "neck"
+    ],
+    "quadriceps": [
+      "quads",
+      "quadriceps",
+      "front of the thigh"
+    ],
+    "shoulders": [
+      "shoulders",
+      "shoulder",
+      "delts",
+      "deltoids"
+    ],
+    "traps": [
+      "traps",
+      "trapezius",
+      "top of the shoulders"
+    ],
+    "triceps": [
+      "triceps",
+      "back of the upper arm"
+    ]
+  }
+}
