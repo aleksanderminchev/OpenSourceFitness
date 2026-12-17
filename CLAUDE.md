@@ -38,6 +38,8 @@ A free, open-source workout logger for phones (repo: OpenSourceFitness; the app'
 - `src/design/components`: the React Native versions of the design system's components, using only `useTheme()` colours and `tokens.ts` values. `src/design/tokens.ts` is generated (`npm run tokens`); never edit it.
 - Images: only the logo files in `assets/logo` and icons rendered from them. No template or stock images.
 - Tests: React Native Testing Library 14's `render` is async: `await render(...)`.
+- `src/db`: the device database. `sql.ts` is the interface; `expoDb.ts` the app's (expo-sqlite, sync API), `testDb.ts` the tests' (Node's `node:sqlite`; never import it from app code). Change the schema only by appending to `migrations.ts`, mirroring `supabase/migrations`, with tests in `db.test.ts`. On the web the database opens after the page loads (`DeviceProvider`): static rendering runs in Node, where there is none.
+- Web hosting rules live in `public/_headers` and `public/_redirects` (every `/exercise/*` address is served by one page).
 - `src/data/exercises.json`: the catalogue shipped in the app; regenerate with `node scripts/export-catalogue.mjs` (local stack running) after a catalogue migration.
 - `src/design/tokens.json`: copied from the design system; refresh it when tokens change there.
 - `evals/`: eval cases as JSON lines and `run.ts`. `alternatives.jsonl` is a draft until the owner sets `reviewed: true`.

@@ -1,0 +1,3 @@
+# Cloudflare Pages: one page serves every exercise (SPEC 4.15)
+/exercise/edit  /exercise/edit.html  200
+/exercise/*  /exercise/[id].html  200

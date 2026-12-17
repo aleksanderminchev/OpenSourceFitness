@@ -8,9 +8,10 @@ import { e1rm, suggestWeight } from '@/logic/estimate';
 import { checkFeelIt, type FeelIt } from '@/logic/feelIt';
 import { NotImplementedError } from '@/logic/notImplemented';
 
+import feelData from '../src/data/feel-it.json';
 import rules from './feel-it.rules.json';
 
-type Status = 'pass' | 'FAIL' | 'not implemented' | 'no cases' | 'later';
+type Status = 'pass' | 'FAIL' | 'not implemented' | 'no cases' | 'needs review' | 'later';
 
 interface Row {
   name: string;
@@ -56,7 +57,10 @@ const altRow = guarded('Alternatives', String(altCases.length), '≥ 80 %, no wr
   const s = share / Math.max(1, altCases.length);
   return { score: `${pct(s)}, ${wrong} wrong`, status: s >= 0.8 && wrong === 0 ? 'pass' : 'FAIL' };
 });
-if (unreviewed) altRow.note = [altRow.note, `${unreviewed} of ${altCases.length} cases are my draft, not yet reviewed by you`].filter(Boolean).join('; ');
+if (unreviewed) {
+  altRow.note = [altRow.note, `${unreviewed} of ${altCases.length} cases are my draft, not yet reviewed by you: the score counts only once you have`].filter(Boolean).join('; ');
+  if (altRow.status === 'pass') altRow.status = 'needs review';
+}
 
 // Suggested weight -----------------------------------------------------------------
 interface WeightCase { id: string; known: { exercise: string; weightKg: number; reps: number }; target: string; actual: { weightKg: number; reps: number } }
@@ -87,23 +91,44 @@ const weightRow = guarded('Suggested weight', String(weightCases.length), 'middl
 weightRow.note = [weightRow.note, 'cases are made up until M7 adds your real ones'].filter(Boolean).join('; ');
 
 // Feel it ---------------------------------------------------------------------------
-interface FeelCase { exercise: string; text: FeelIt }
-const feelCases = lines<FeelCase>('feel-it.jsonl');
-const feelRow: Row = feelCases.length
-  ? guarded('Feel it (rules)', String(feelCases.length), '100 %', () => {
-      const passed = feelCases.filter((c) => checkFeelIt(c.text, byId(c.exercise).primaryMuscles, rules).ok).length;
-      return { score: pct(passed / feelCases.length), status: passed === feelCases.length ? 'pass' : 'FAIL' };
-    })
-  : { name: 'Feel it (rules)', cases: '0', score: '—', bar: '100 %', status: 'no cases', note: 'texts are drafted in M2' };
+// Every text in the app's data is checked, written or drafted (SPEC 8, Feel it).
+const feelCases = Object.entries(feelData as Record<string, FeelIt & { source: string; reviewed: boolean }>);
+const feelRow: Row = guarded('Feel it (rules)', String(feelCases.length), '100 %', () => {
+  const failed = feelCases.filter(([id, t]) => !checkFeelIt(t, byId(id).primaryMuscles, rules).ok);
+  return {
+    score: pct((feelCases.length - failed.length) / feelCases.length),
+    status: failed.length ? 'FAIL' : 'pass',
+    note: failed.length ? `fails: ${failed.slice(0, 5).map(([id, t]) => `${id} (${checkFeelIt(t, byId(id).primaryMuscles, rules).problems[0]})`).join('; ')}` : undefined,
+  };
+});
+const reviewedFeel = feelCases.filter(([, t]) => t.reviewed).length;
 
 const rows: Row[] = [
   altRow,
   weightRow,
   feelRow,
-  { name: 'Feel it, quality', cases: '—', score: '—', bar: '≥ 90 % keep', status: 'later', note: 'M2: you mark the 60 most common' },
-  { name: 'Categories', cases: '—', score: '—', bar: '≥ 95 %', status: 'later', note: 'M2: draft of 150 to label' },
+  { name: 'Feel it, quality', cases: `${reviewedFeel} of 60`, score: '—', bar: '≥ 90 % keep', status: 'needs review', note: 'read the 60 written texts on their exercise pages; mark each keep, fix or redo (src/data/feel-it.common.json)' },
+  categoriesRow(),
   { name: 'Import', cases: '—', score: '—', bar: '≥ 98 % of fields', status: 'later', note: 'M6: generated sheets' },
 ];
+
+// Categories ------------------------------------------------------------------------
+function categoriesRow(): Row {
+  interface CatCase { id: string; bodyPart: string; pattern: string; reviewed: boolean }
+  const cases = lines<CatCase>('categories.jsonl');
+  const reviewed = cases.filter((c) => c.reviewed);
+  if (!reviewed.length) {
+    return { name: 'Categories', cases: String(cases.length), score: '—', bar: '≥ 95 %', status: 'needs review', note: `${cases.length} cases drafted from the catalogue; set "reviewed": true on each one you have checked (and correct bodyPart or pattern where you disagree)` };
+  }
+  const agree = reviewed.filter((c) => { const e = byId(c.id); return e.bodyPart === c.bodyPart && e.pattern === c.pattern; }).length;
+  const s = agree / reviewed.length;
+  const rest = cases.length - reviewed.length;
+  return {
+    name: 'Categories', cases: `${reviewed.length} of ${cases.length}`, score: pct(s), bar: '≥ 95 %',
+    status: rest ? 'needs review' : s >= 0.95 ? 'pass' : 'FAIL',
+    note: rest ? `${rest} cases not yet reviewed` : undefined,
+  };
+}
 
 // Table ------------------------------------------------------------------------------
 const head = ['Eval', 'Cases', 'Score', 'Bar', 'Result'];
@@ -120,4 +145,4 @@ if (notes.length) {
 }
 console.log('\nThe video-link check needs the network: npm run eval:links');
 
-process.exitCode = rows.some((r) => r.status === 'FAIL' || r.status === 'not implemented') ? 1 : 0;
+process.exitCode = rows.some((r) => ['FAIL', 'not implemented', 'needs review'].includes(r.status)) ? 1 : 0;

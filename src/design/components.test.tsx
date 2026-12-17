@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 
 import {
   Button, Card, Chip, EmptyState, List, ListRow, Mark, NumberField, RestGap, RestTimerBar, SearchField,
-  SetColumns, SetRow, Skeleton, Spinner, Tag, Toast, Wordmark,
+  SetColumns, SetRow, Skeleton, Spinner, Tag, Toast, Wordmark, Field, OptionList, Sheet,
 } from './components';
 import { ThemeProvider } from './theme';
 
@@ -30,6 +30,9 @@ const cases: [string, ReactElement, string | RegExp][] = [
   ['Spinner', <Spinner label="Syncing" />, 'Syncing'],
   ['Tag', <Tag kind="rough" />, 'rough estimate'],
   ['Toast', <Toast message="Set 3 deleted" onUndo={() => {}} />, 'Set 3 deleted'],
+  ['Field', <Field label="Name" value="" onChangeText={() => {}} />, 'Name'],
+  ['OptionList', <OptionList options={[{ value: 'machine', label: 'Machine' }]} selected={['machine']} onSelect={() => {}} />, 'Machine'],
+  ['Sheet', <Sheet visible title="Equipment" onClose={() => {}}><></></Sheet>, 'Equipment'],
 ];
 
 describe('design system components (SPEC 9)', () => {

@@ -1,11 +1,12 @@
 // npm run eval:links: every stored video link is a YouTube address and the video still exists (SPEC 4.5, 8).
-// Checked through YouTube's public oEmbed address. Links are added in M2; until then there is nothing to check.
+// Checked through YouTube's public oEmbed address.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const file = join(__dirname, 'video-links.jsonl');
+// The chosen videos shipped with the app (src/data/videos.json).
+const file = join(__dirname, '..', 'src', 'data', 'videos.json');
 const links: { exercise: string; url: string }[] = existsSync(file)
-  ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
+  ? Object.entries(JSON.parse(readFileSync(file, 'utf8')) as Record<string, { url: string }>).map(([exercise, v]) => ({ exercise, url: v.url }))
   : [];
 
 const YOUTUBE = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}/;

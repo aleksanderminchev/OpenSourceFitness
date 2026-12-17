@@ -6,15 +6,18 @@ import {
   Card,
   Chip,
   EmptyState,
+  Field,
   List,
   ListRow,
   Mark,
   NumberField,
+  OptionList,
   RestGap,
   RestTimerBar,
   SearchField,
   SetColumns,
   SetRow,
+  Sheet,
   Skeleton,
   Spinner,
   T,
@@ -41,6 +44,8 @@ export default function DesignShowcase() {
   const { c, name, setTheme, reduceMotion } = useTheme();
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState('');
+  const [sheet, setSheet] = useState(false);
+  const [kind, setKind] = useState('machine');
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ padding: space['4'], gap: space['5'], paddingBottom: space['6'] }}>
       <Section title="Theme">
@@ -134,6 +139,14 @@ export default function DesignShowcase() {
           <ListRow title="Barbell Bench Press" line="chest · barbell" side="done 12×" onPress={() => {}} />
           <ListRow title="Machine Bench Press" line="chest · machine" side="≈ 120 × 8" onPress={() => {}} last />
         </List>
+      </Section>
+
+      <Section title="Forms and sheet">
+        <Field label="Name" value={query} onChangeText={setQuery} placeholder="Hammer Strength Chest Press" />
+        <Button label="Open a sheet" onPress={() => setSheet(true)} />
+        <Sheet visible={sheet} title="Equipment" onClose={() => setSheet(false)}>
+          <OptionList options={['barbell', 'machine', 'cable', 'dumbbell'].map((v) => ({ value: v, label: v }))} selected={[kind]} onSelect={(v) => { setKind(v); setSheet(false); }} />
+        </Sheet>
       </Section>
 
       <Section title="Feedback and loading">

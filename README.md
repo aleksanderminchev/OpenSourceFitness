@@ -82,7 +82,7 @@ npm run tokens       # regenerate src/design/tokens.ts after refreshing tokens.j
 
 ## Next step
 
-Finish milestone 1 on your phone: the Expo Go and web app route checks and approving the look (steps in [docs/SPEC.md](docs/SPEC.md#12-what-has-been-tested)). Review the alternatives draft in `evals/alternatives.jsonl` (set `reviewed` to true as you go).
+Milestone 2 is mostly built; what is left needs you (see [docs/SPEC.md](docs/SPEC.md#12-what-has-been-tested)). Also finish milestone 1 on your phone: the Expo Go and web app route checks and approving the look (steps in [docs/SPEC.md](docs/SPEC.md#12-what-has-been-tested)). Review the alternatives draft in `evals/alternatives.jsonl` (set `reviewed` to true as you go).
 
 ## Licence
 

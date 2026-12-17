@@ -48,7 +48,6 @@ describe('backup and restore (SPEC 6)', () => {
     expect(merged.tables.workouts.find((w) => w.id === 'w1')!.deviceId).toBe('dev-a');
   });
 
-  it.todo('migrations run in order, once (src/db with node:sqlite, M2)');
   it.todo('an interrupted restore changes nothing (one transaction, M3)');
   it.todo('last time ignores unfinished workouts (M3)');
 });

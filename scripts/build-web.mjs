@@ -13,7 +13,7 @@ const walk = (dir) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if (name !== 'sw.js' && name !== '_headers') files.push('/' + relative('dist', p).replace(/\\/g, '/'));
+    else if (!['sw.js', '_headers', '_redirects'].includes(name)) files.push('/' + relative('dist', p).replace(/\\/g, '/'));
   }
 };
 walk('dist');

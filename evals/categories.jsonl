@@ -1,0 +1,143 @@
+{"id":"Barbell_Seated_Calf_Raise","name":"Barbell Seated Calf Raise","bodyPart":"legs","pattern":"calf_raise","reviewed":true}
+{"id":"Calf_Press_On_The_Leg_Press_Machine","name":"Calf Press On The Leg Press Machine","bodyPart":"legs","pattern":"calf_raise","reviewed":true}
+{"id":"Donkey_Calf_Raises","name":"Donkey Calf Raises","bodyPart":"legs","pattern":"calf_raise","reviewed":true}
+{"id":"Seated_Calf_Raise","name":"Seated Calf Raise","bodyPart":"legs","pattern":"calf_raise","reviewed":true}
+{"id":"Standing_Barbell_Calf_Raise","name":"Standing Barbell Calf Raise","bodyPart":"legs","pattern":"calf_raise","reviewed":true}
+{"id":"Aqua_Jogging","name":"Aqua Jogging","bodyPart":"cardio","pattern":"cardio","reviewed":true}
+{"id":"Fan_Bike","name":"Fan Bike","bodyPart":"cardio","pattern":"cardio","reviewed":true}
+{"id":"Recumbent_Bike","name":"Recumbent Bike","bodyPart":"cardio","pattern":"cardio","reviewed":true}
+{"id":"Shadow_Boxing","name":"Shadow Boxing","bodyPart":"cardio","pattern":"cardio","reviewed":true}
+{"id":"Swimming_Breaststroke","name":"Swimming, Breaststroke","bodyPart":"cardio","pattern":"cardio","reviewed":true}
+{"id":"Atlas_Stone_Trainer","name":"Atlas Stone Trainer","bodyPart":"full body","pattern":"carry","reviewed":true}
+{"id":"Bear_Crawl_Sled_Drags","name":"Bear Crawl Sled Drags","bodyPart":"full body","pattern":"carry","reviewed":true}
+{"id":"Forward_Drag_with_Press","name":"Forward Drag with Press","bodyPart":"full body","pattern":"carry","reviewed":true}
+{"id":"Power_Stairs","name":"Power Stairs","bodyPart":"full body","pattern":"carry","reviewed":true}
+{"id":"Sled_Overhead_Backward_Walk","name":"Sled Overhead Backward Walk","bodyPart":"shoulders","pattern":"carry","reviewed":true}
+{"id":"Around_The_Worlds","name":"Around The Worlds","bodyPart":"chest","pattern":"chest_fly","reviewed":true}
+{"id":"Butterfly","name":"Butterfly","bodyPart":"chest","pattern":"chest_fly","reviewed":true}
+{"id":"Decline_Dumbbell_Flyes","name":"Decline Dumbbell Flyes","bodyPart":"chest","pattern":"chest_fly","reviewed":true}
+{"id":"Incline_Cable_Flye","name":"Incline Cable Flye","bodyPart":"chest","pattern":"chest_fly","reviewed":true}
+{"id":"Low_Cable_Crossover","name":"Low Cable Crossover","bodyPart":"chest","pattern":"chest_fly","reviewed":true}
+{"id":"3_4_Sit-Up","name":"3/4 Sit-Up","bodyPart":"core","pattern":"core_flexion","reviewed":true}
+{"id":"Cable_Seated_Crunch","name":"Cable Seated Crunch","bodyPart":"core","pattern":"core_flexion","reviewed":true}
+{"id":"Exercise_Ball_Pull-In","name":"Exercise Ball Pull-In","bodyPart":"core","pattern":"core_flexion","reviewed":true}
+{"id":"Janda_Sit-Up","name":"Janda Sit-Up","bodyPart":"core","pattern":"core_flexion","reviewed":true}
+{"id":"Side_Jackknife","name":"Side Jackknife","bodyPart":"core","pattern":"core_flexion","reviewed":true}
+{"id":"Advanced_Kettlebell_Windmill","name":"Advanced Kettlebell Windmill","bodyPart":"core","pattern":"core_rotation","reviewed":true}
+{"id":"Cable_Russian_Twists","name":"Cable Russian Twists","bodyPart":"core","pattern":"core_rotation","reviewed":true}
+{"id":"Isometric_Wipers","name":"Isometric Wipers","bodyPart":"chest","pattern":"core_rotation","reviewed":true}
+{"id":"Oblique_Crunches_-_On_The_Floor","name":"Oblique Crunches - On The Floor","bodyPart":"core","pattern":"core_rotation","reviewed":true}
+{"id":"Seated_Barbell_Twist","name":"Seated Barbell Twist","bodyPart":"core","pattern":"core_rotation","reviewed":true}
+{"id":"Ab_Roller","name":"Ab Roller","bodyPart":"core","pattern":"core_stability","reviewed":true}
+{"id":"Barbell_Ab_Rollout_-_On_Knees","name":"Barbell Ab Rollout - On Knees","bodyPart":"core","pattern":"core_stability","reviewed":true}
+{"id":"Dead_Bug","name":"Dead Bug","bodyPart":"core","pattern":"core_stability","reviewed":true}
+{"id":"Plank","name":"Plank","bodyPart":"core","pattern":"core_stability","reviewed":true}
+{"id":"Spider_Crawl","name":"Spider Crawl","bodyPart":"core","pattern":"core_stability","reviewed":true}
+{"id":"Band_Skull_Crusher","name":"Band Skull Crusher","bodyPart":"arms","pattern":"elbow_extension","reviewed":true}
+{"id":"Decline_Dumbbell_Triceps_Extension","name":"Decline Dumbbell Triceps Extension","bodyPart":"arms","pattern":"elbow_extension","reviewed":true}
+{"id":"Low_Cable_Triceps_Extension","name":"Low Cable Triceps Extension","bodyPart":"arms","pattern":"elbow_extension","reviewed":true}
+{"id":"Reverse_Triceps_Bench_Press","name":"Reverse Triceps Bench Press","bodyPart":"arms","pattern":"elbow_extension","reviewed":true}
+{"id":"Standing_One-Arm_Dumbbell_Triceps_Extension","name":"Standing One-Arm Dumbbell Triceps Extension","bodyPart":"arms","pattern":"elbow_extension","reviewed":true}
+{"id":"Alternate_Hammer_Curl","name":"Alternate Hammer Curl","bodyPart":"arms","pattern":"elbow_flexion","reviewed":true}
+{"id":"Cross_Body_Hammer_Curl","name":"Cross Body Hammer Curl","bodyPart":"arms","pattern":"elbow_flexion","reviewed":true}
+{"id":"Incline_Hammer_Curls","name":"Incline Hammer Curls","bodyPart":"arms","pattern":"elbow_flexion","reviewed":true}
+{"id":"Preacher_Curl","name":"Preacher Curl","bodyPart":"arms","pattern":"elbow_flexion","reviewed":true}
+{"id":"Standing_Biceps_Cable_Curl","name":"Standing Biceps Cable Curl","bodyPart":"arms","pattern":"elbow_flexion","reviewed":true}
+{"id":"Axle_Deadlift","name":"Axle Deadlift","bodyPart":"full body","pattern":"hinge","reviewed":true}
+{"id":"Deficit_Deadlift","name":"Deficit Deadlift","bodyPart":"back","pattern":"hinge","reviewed":true}
+{"id":"Leverage_Deadlift","name":"Leverage Deadlift","bodyPart":"legs","pattern":"hinge","reviewed":true}
+{"id":"Rickshaw_Deadlift","name":"Rickshaw Deadlift","bodyPart":"full body","pattern":"hinge","reviewed":true}
+{"id":"Stiff-Legged_Dumbbell_Deadlift","name":"Stiff-Legged Dumbbell Deadlift","bodyPart":"legs","pattern":"hinge","reviewed":true}
+{"id":"Monster_Walk","name":"Monster Walk","bodyPart":"legs","pattern":"hip_abduction","reviewed":true}
+{"id":"Thigh_Abductor","name":"Thigh Abductor","bodyPart":"legs","pattern":"hip_abduction","reviewed":true}
+{"id":"Band_Hip_Adductions","name":"Band Hip Adductions","bodyPart":"legs","pattern":"hip_adduction","reviewed":true}
+{"id":"Cable_Hip_Adduction","name":"Cable Hip Adduction","bodyPart":"legs","pattern":"hip_adduction","reviewed":true}
+{"id":"Thigh_Adductor","name":"Thigh Adductor","bodyPart":"legs","pattern":"hip_adduction","reviewed":true}
+{"id":"Band_Good_Morning_Pull_Through","name":"Band Good Morning (Pull Through)","bodyPart":"legs","pattern":"hip_extension","reviewed":true}
+{"id":"Barbell_Hip_Thrust","name":"Barbell Hip Thrust","bodyPart":"legs","pattern":"hip_extension","reviewed":true}
+{"id":"Hip_Extension_with_Bands","name":"Hip Extension with Bands","bodyPart":"legs","pattern":"hip_extension","reviewed":true}
+{"id":"One-Legged_Cable_Kickback","name":"One-Legged Cable Kickback","bodyPart":"legs","pattern":"hip_extension","reviewed":true}
+{"id":"Reverse_Hyperextension","name":"Reverse Hyperextension","bodyPart":"legs","pattern":"hip_extension","reviewed":true}
+{"id":"Alternating_Kettlebell_Row","name":"Alternating Kettlebell Row","bodyPart":"back","pattern":"horizontal_pull","reviewed":true}
+{"id":"Bent_Over_Two-Dumbbell_Row_With_Palms_In","name":"Bent Over Two-Dumbbell Row With Palms In","bodyPart":"back","pattern":"horizontal_pull","reviewed":true}
+{"id":"Inverted_Row_with_Straps","name":"Inverted Row with Straps","bodyPart":"back","pattern":"horizontal_pull","reviewed":true}
+{"id":"One-Arm_Kettlebell_Row","name":"One-Arm Kettlebell Row","bodyPart":"back","pattern":"horizontal_pull","reviewed":true}
+{"id":"Sled_Row","name":"Sled Row","bodyPart":"back","pattern":"horizontal_pull","reviewed":true}
+{"id":"Alternating_Floor_Press","name":"Alternating Floor Press","bodyPart":"chest","pattern":"horizontal_push","reviewed":true}
+{"id":"Close-Grip_EZ-Bar_Press","name":"Close-Grip EZ-Bar Press","bodyPart":"arms","pattern":"horizontal_push","reviewed":true}
+{"id":"Floor_Press_with_Chains","name":"Floor Press with Chains","bodyPart":"arms","pattern":"horizontal_push","reviewed":true}
+{"id":"Leverage_Incline_Chest_Press","name":"Leverage Incline Chest Press","bodyPart":"chest","pattern":"horizontal_push","reviewed":true}
+{"id":"Pushups_Close_and_Wide_Hand_Positions","name":"Pushups (Close and Wide Hand Positions)","bodyPart":"chest","pattern":"horizontal_push","reviewed":true}
+{"id":"Alternate_Leg_Diagonal_Bound","name":"Alternate Leg Diagonal Bound","bodyPart":"legs","pattern":"jump","reviewed":true}
+{"id":"Depth_Jump_Leap","name":"Depth Jump Leap","bodyPart":"legs","pattern":"jump","reviewed":true}
+{"id":"Knee_Tuck_Jump","name":"Knee Tuck Jump","bodyPart":"legs","pattern":"jump","reviewed":true}
+{"id":"Overhead_Slam","name":"Overhead Slam","bodyPart":"back","pattern":"jump","reviewed":true}
+{"id":"Single-Leg_Hop_Progression","name":"Single-Leg Hop Progression","bodyPart":"legs","pattern":"jump","reviewed":true}
+{"id":"Leg_Extensions","name":"Leg Extensions","bodyPart":"legs","pattern":"knee_extension","reviewed":true}
+{"id":"Single-Leg_Leg_Extension","name":"Single-Leg Leg Extension","bodyPart":"legs","pattern":"knee_extension","reviewed":true}
+{"id":"Weighted_Sissy_Squat","name":"Weighted Sissy Squat","bodyPart":"legs","pattern":"knee_extension","reviewed":true}
+{"id":"Ball_Leg_Curl","name":"Ball Leg Curl","bodyPart":"legs","pattern":"knee_flexion","reviewed":true}
+{"id":"Glute_Ham_Raise","name":"Glute Ham Raise","bodyPart":"legs","pattern":"knee_flexion","reviewed":true}
+{"id":"Natural_Glute_Ham_Raise","name":"Natural Glute Ham Raise","bodyPart":"legs","pattern":"knee_flexion","reviewed":true}
+{"id":"Prone_Manual_Hamstring","name":"Prone Manual Hamstring","bodyPart":"legs","pattern":"knee_flexion","reviewed":true}
+{"id":"Seated_Leg_Curl","name":"Seated Leg Curl","bodyPart":"legs","pattern":"knee_flexion","reviewed":true}
+{"id":"Barbell_Lunge","name":"Barbell Lunge","bodyPart":"legs","pattern":"lunge","reviewed":true}
+{"id":"Barbell_Walking_Lunge","name":"Barbell Walking Lunge","bodyPart":"legs","pattern":"lunge","reviewed":true}
+{"id":"Dumbbell_Rear_Lunge","name":"Dumbbell Rear Lunge","bodyPart":"legs","pattern":"lunge","reviewed":true}
+{"id":"Lunge_Pass_Through","name":"Lunge Pass Through","bodyPart":"legs","pattern":"lunge","reviewed":true}
+{"id":"Split_Squat_with_Dumbbells","name":"Split Squat with Dumbbells","bodyPart":"legs","pattern":"lunge","reviewed":true}
+{"id":"90_90_Hamstring","name":"90/90 Hamstring","bodyPart":"legs","pattern":"mobility","reviewed":true}
+{"id":"Dynamic_Chest_Stretch","name":"Dynamic Chest Stretch","bodyPart":"chest","pattern":"mobility","reviewed":true}
+{"id":"Looking_At_Ceiling","name":"Looking At Ceiling","bodyPart":"legs","pattern":"mobility","reviewed":true}
+{"id":"Quad_Stretch","name":"Quad Stretch","bodyPart":"legs","pattern":"mobility","reviewed":true}
+{"id":"Spinal_Stretch","name":"Spinal Stretch","bodyPart":"back","pattern":"mobility","reviewed":true}
+{"id":"Isometric_Neck_Exercise_-_Front_And_Back","name":"Isometric Neck Exercise - Front And Back","bodyPart":"neck","pattern":"neck","reviewed":true}
+{"id":"Low_Pulley_Row_To_Neck","name":"Low Pulley Row To Neck","bodyPart":"shoulders","pattern":"neck","reviewed":true}
+{"id":"Lying_Face_Up_Plate_Neck_Resistance","name":"Lying Face Up Plate Neck Resistance","bodyPart":"neck","pattern":"neck","reviewed":true}
+{"id":"Push_Press_-_Behind_the_Neck","name":"Push Press - Behind the Neck","bodyPart":"full body","pattern":"neck","reviewed":true}
+{"id":"Standing_Barbell_Press_Behind_Neck","name":"Standing Barbell Press Behind Neck","bodyPart":"shoulders","pattern":"neck","reviewed":true}
+{"id":"Alternating_Hang_Clean","name":"Alternating Hang Clean","bodyPart":"legs","pattern":"olympic","reviewed":true}
+{"id":"Double_Kettlebell_Jerk","name":"Double Kettlebell Jerk","bodyPart":"shoulders","pattern":"olympic","reviewed":true}
+{"id":"Kettlebell_Dead_Clean","name":"Kettlebell Dead Clean","bodyPart":"legs","pattern":"olympic","reviewed":true}
+{"id":"One-Arm_Open_Palm_Kettlebell_Clean","name":"One-Arm Open Palm Kettlebell Clean","bodyPart":"legs","pattern":"olympic","reviewed":true}
+{"id":"Snatch_Balance","name":"Snatch Balance","bodyPart":"full body","pattern":"olympic","reviewed":true}
+{"id":"Balance_Board","name":"Balance Board","bodyPart":"legs","pattern":"other","reviewed":true}
+{"id":"Downward_Facing_Balance","name":"Downward Facing Balance","bodyPart":"legs","pattern":"other","reviewed":true}
+{"id":"Kettlebell_Halo","name":"Kettlebell Halo","bodyPart":"shoulders","pattern":"other","reviewed":true}
+{"id":"Kettlebell_Pass_Between_The_Legs","name":"Kettlebell Pass Between The Legs","bodyPart":"core","pattern":"other","reviewed":true}
+{"id":"Kettlebell_Turkish_Get-Up_Squat_style","name":"Kettlebell Turkish Get-Up (Squat style)","bodyPart":"shoulders","pattern":"other","reviewed":true}
+{"id":"Anti-Gravity_Press","name":"Anti-Gravity Press","bodyPart":"shoulders","pattern":"rear_delt","reviewed":true}
+{"id":"Barbell_Rear_Delt_Row","name":"Barbell Rear Delt Row","bodyPart":"shoulders","pattern":"rear_delt","reviewed":true}
+{"id":"Cable_Rope_Rear-Delt_Rows","name":"Cable Rope Rear-Delt Rows","bodyPart":"shoulders","pattern":"rear_delt","reviewed":true}
+{"id":"Face_Pull","name":"Face Pull","bodyPart":"shoulders","pattern":"rear_delt","reviewed":true}
+{"id":"Reverse_Flyes_With_External_Rotation","name":"Reverse Flyes With External Rotation","bodyPart":"shoulders","pattern":"rear_delt","reviewed":true}
+{"id":"Alternating_Deltoid_Raise","name":"Alternating Deltoid Raise","bodyPart":"shoulders","pattern":"shoulder_raise","reviewed":true}
+{"id":"Dumbbell_Incline_Shoulder_Raise","name":"Dumbbell Incline Shoulder Raise","bodyPart":"shoulders","pattern":"shoulder_raise","reviewed":true}
+{"id":"Front_Incline_Dumbbell_Raise","name":"Front Incline Dumbbell Raise","bodyPart":"shoulders","pattern":"shoulder_raise","reviewed":true}
+{"id":"One-Arm_Side_Laterals","name":"One-Arm Side Laterals","bodyPart":"shoulders","pattern":"shoulder_raise","reviewed":true}
+{"id":"Smith_Machine_Upright_Row","name":"Smith Machine Upright Row","bodyPart":"back","pattern":"shoulder_raise","reviewed":true}
+{"id":"Barbell_Shrug","name":"Barbell Shrug","bodyPart":"back","pattern":"shrug","reviewed":true}
+{"id":"Barbell_Shrug_Behind_The_Back","name":"Barbell Shrug Behind The Back","bodyPart":"back","pattern":"shrug","reviewed":true}
+{"id":"Calf-Machine_Shoulder_Shrug","name":"Calf-Machine Shoulder Shrug","bodyPart":"back","pattern":"shrug","reviewed":true}
+{"id":"Dumbbell_Shrug","name":"Dumbbell Shrug","bodyPart":"back","pattern":"shrug","reviewed":true}
+{"id":"Middle_Back_Shrug","name":"Middle Back Shrug","bodyPart":"back","pattern":"shrug","reviewed":true}
+{"id":"Barbell_Full_Squat","name":"Barbell Full Squat","bodyPart":"legs","pattern":"squat","reviewed":true}
+{"id":"Dumbbell_Squat_To_A_Bench","name":"Dumbbell Squat To A Bench","bodyPart":"legs","pattern":"squat","reviewed":true}
+{"id":"Kettlebell_Pistol_Squat","name":"Kettlebell Pistol Squat","bodyPart":"legs","pattern":"squat","reviewed":true}
+{"id":"One_Leg_Barbell_Squat","name":"One Leg Barbell Squat","bodyPart":"legs","pattern":"squat","reviewed":true}
+{"id":"Speed_Box_Squat","name":"Speed Box Squat","bodyPart":"legs","pattern":"squat","reviewed":true}
+{"id":"Band_Assisted_Pull-Up","name":"Band Assisted Pull-Up","bodyPart":"back","pattern":"vertical_pull","reviewed":true}
+{"id":"Full_Range-Of-Motion_Lat_Pulldown","name":"Full Range-Of-Motion Lat Pulldown","bodyPart":"back","pattern":"vertical_pull","reviewed":true}
+{"id":"Muscle_Up","name":"Muscle Up","bodyPart":"back","pattern":"vertical_pull","reviewed":true}
+{"id":"Rope_Straight-Arm_Pulldown","name":"Rope Straight-Arm Pulldown","bodyPart":"back","pattern":"vertical_pull","reviewed":true}
+{"id":"V-Bar_Pulldown","name":"V-Bar Pulldown","bodyPart":"back","pattern":"vertical_pull","reviewed":true}
+{"id":"Alternating_Cable_Shoulder_Press","name":"Alternating Cable Shoulder Press","bodyPart":"shoulders","pattern":"vertical_push","reviewed":true}
+{"id":"Circus_Bell","name":"Circus Bell","bodyPart":"full body","pattern":"vertical_push","reviewed":true}
+{"id":"Kettlebell_Seated_Press","name":"Kettlebell Seated Press","bodyPart":"shoulders","pattern":"vertical_push","reviewed":true}
+{"id":"One-Arm_Kettlebell_Push_Press","name":"One-Arm Kettlebell Push Press","bodyPart":"shoulders","pattern":"vertical_push","reviewed":true}
+{"id":"Smith_Machine_Overhead_Shoulder_Press","name":"Smith Machine Overhead Shoulder Press","bodyPart":"shoulders","pattern":"vertical_push","reviewed":true}
+{"id":"Cable_Wrist_Curl","name":"Cable Wrist Curl","bodyPart":"arms","pattern":"wrist","reviewed":true}
+{"id":"Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench","name":"Palms-Down Dumbbell Wrist Curl Over A Bench","bodyPart":"arms","pattern":"wrist","reviewed":true}
+{"id":"Plate_Pinch","name":"Plate Pinch","bodyPart":"arms","pattern":"wrist","reviewed":true}
+{"id":"Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl","name":"Seated One-Arm Dumbbell Palms-Up Wrist Curl","bodyPart":"arms","pattern":"wrist","reviewed":true}
+{"id":"Standing_Olympic_Plate_Hand_Squeeze","name":"Standing Olympic Plate Hand Squeeze","bodyPart":"arms","pattern":"wrist","reviewed":true}

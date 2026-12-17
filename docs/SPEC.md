@@ -200,7 +200,7 @@ Shown on the exercise detail, and behind an **ⓘ** on each exercise card in the
 | Kind | Where it comes from | When |
 |---|---|---|
 | **Your pinned video** | You paste a link on the exercise. Stored per user, so it works for built-in exercises too. | Shown first when there is one |
-| **Chosen video** | A link picked by hand for built-in exercises, starting with the 60 most common. Picked and watched by you, never guessed. | Shown when you have not pinned one |
+| **Chosen video** | A link for each of the 60 most common built-in exercises (54), found by Claude on 17 December 2026: a how-to video whose title names the exercise, from a well-known form channel where one had a match. Each is checked to exist (YouTube oEmbed) but not watched yet: watch them and replace any you dislike (`src/data/videos.json`) | Shown when you have not pinned one |
 | **Search** | Built from the name: `youtube.com/results?search_query=<name> exercise form` | Always there, so no exercise is left without a link |
 
 - Opens in the YouTube app if it is installed, otherwise in an in-app browser (`expo-web-browser`). No embedded player: less code, and nothing to break in Expo Go.
@@ -217,8 +217,8 @@ A short block, separate from the catalogue's step-by-step instructions:
 
 Where the text comes from:
 
-1. **Drafted** for all 887 exercises by a one-off script using the Claude API, from each exercise's name, muscles, equipment and instructions. Model and cost are chosen and checked when the script is written.
-2. **Checked** by the feel-it eval (section 8) before it is loaded. Drafts that fail are redrafted or left empty.
+1. **Written** at no cost, without the API, in a Claude Code session on 17 December 2026: the 60 most common exercises one by one (`src/data/feel-it.common.json`); the other 827 assembled from a hand-written set of cues for each of the 30 movement patterns, naming each exercise's own muscles and adding a set-up cue for machines and cables (`scripts/draft-feel-it.mjs` → `src/data/feel-it.json`). Better texts for more exercises can replace pattern drafts over time.
+2. **Checked** by the feel-it eval (section 8): all 887 pass the rules.
 3. **Reviewed** by you, starting with the 60 most common exercises. Unreviewed text carries a small **draft** tag.
 4. **Yours to change:** editing it saves your own copy on the exercise. Your copy always wins.
 
@@ -228,8 +228,8 @@ This is general technique guidance, not medical advice; the text must never tell
 
 Shown on the exercise detail, and as **Swap** on each exercise card in the active workout (for when the machine is taken).
 
-- **Same movement, same kind of resistance.** Up to 5: the same movement pattern (4.10), at least one main muscle in common, and the same kind of resistance (barbell, Smith machine, machine, cable, dumbbell, body weight, bands). Ranked by the 4.3 score. Example: Machine Bench Press gives Leverage Chest Press, Smith Machine Bench Press and Leverage Incline Chest Press first.
-- **Same movement, other equipment.** Up to 5 more, below. Example: Barbell Bench Press, Dumbbell Bench Press, Cable Chest Press.
+- **Same movement, same kind of resistance.** Up to 5: the same movement pattern (4.10), at least one main muscle in common, and the same kind of resistance (barbell, Smith machine, machine, cable, dumbbell, body weight, bands). Ranked by the 4.3 score. Example: Machine Bench Press gives Leverage Chest Press, Leverage Decline Chest Press and Leverage Incline Chest Press.
+- **Same movement, other equipment.** Up to 5 more, below: the best of each other kind first, then the second best of each. Example for Machine Bench Press: Smith Machine Bench Press, Barbell Bench Press, Bench Press with Bands, Decline Dumbbell Bench Press, Cable Chest Press.
 - Each row shows whether you have done it, your average from 4.3, or a suggested weight if you have not.
 - Archived exercises and the exercise itself are left out. Your custom exercises are included.
 - **Swap** is the substitution in 4.11, which also offers a plan's own substitutes and your past swaps first.
@@ -628,7 +628,7 @@ Session stats are worked out on the device when a workout finishes, so averages 
 
 | Change | Holds |
 |---|---|
-| `exercises`: `video_url`, `feel_where`, `feel_cues text[]`, `feel_mistake`, `feel_reviewed` | The chosen video and the feel-it text for built-in exercises (4.5). Filled by a data migration, like the catalogue |
+| `exercises`: `video_url`, `feel_where`, `feel_cues text[]`, `feel_mistake`, `feel_reviewed` | The chosen video and the feel-it text for built-in exercises (4.5). They ship inside the app (`src/data`); the reference schema gets them when the optional server comes (Later) |
 | `exercise_notes` (new) | Your own per exercise, built-in or custom: pinned video, your copy of the feel-it text, a free note. One row per user and exercise, your rows only |
 | `user_settings`: `color_theme` (`dark` or `colourblind`) | The colour-blind safe switch, so it follows you to a new phone |
 
@@ -775,7 +775,7 @@ Cases live in `evals/` as JSON lines, one file per eval, readable and editable b
 | **Suggested weight** | Pairs of "what you can do on A" and "what you then did on B". Starts with made-up cases built from your chest press example; real ones from your logs are added during M7 | Error against what you really did | Middle error ≤ 10 %, none over 25 %, and never more than 15 % *over* (too heavy is worse than too light) |
 | **Feel it** | Every drafted text | Rules: a main muscle named in "feel it in"; 2 to 4 cues; each under 120 characters; a "watch out" line; none of a list of banned phrases ("push through the pain", "no pain no gain", medical claims) | 100 % for loaded text |
 | **Feel it, quality** | The 60 most common exercises | You mark each as keep, fix or redo | ≥ 90 % keep before the draft tag comes off |
-| **Categories** | 150 built-in exercises across all patterns and body parts, labelled by you (I prepare a draft) | Share whose body part and pattern you agree with | ≥ 95 % |
+| **Categories** | 143 built-in exercises, up to 5 from each of the 30 patterns, labelled by you (`evals/categories.jsonl`, drafted from the catalogue) | Share whose body part and pattern you agree with | ≥ 95 % |
 | **Import** | Sheets generated by a script to copy hard layouts, the example's among them (stacked headers, merged days, ranges turned into dates, techniques, substitutions, rest days), each with the program it should give | Share of fields read right; names matched right or asked about | ≥ 98 % of fields, and no wrong match shown as exact or likely. Every hard layout scores ≥ 60 % readability; every junk file < 10 % |
 | **Video links** | Every stored link | YouTube address; the video still exists (YouTube's public oEmbed address answers for it) | 100 % |
 
@@ -892,6 +892,23 @@ Each one ends with something you can check on the phone or on the PC.
 | A spreadsheet's "6-8" was already turned into a date before upload | Read back from the cell's format; if the format is lost too, the preview flags dates in number columns for you to fix |
 
 ## 12. What has been tested
+
+**M2 so far, 17 December 2026.**
+
+- **Device database** (`src/db`): `expo-sqlite` on the phone and the web app, the same migrations tested on Node's built-in SQLite. Migration 1 holds settings, custom exercises and your notes per exercise. Migrations run once each, in order, and a failing one leaves nothing behind. The device ID is made once and kept in the database. On the web the database opens in the browser after the page loads; checked in Chrome on the PC against the real web build.
+- **Exercises tab:** body-part chips, search, and filters for movement, equipment and muscle in a sheet; **+ New** for a custom exercise.
+- **Exercise page:** the video button (your pinned video, else a YouTube search; chosen videos come later), your notes (pinned YouTube link, free note; only YouTube links are accepted), the instructions, and alternatives: same movement and kind first, then the best of each other kind.
+- **Custom exercises:** add, edit, archive and unarchive; their body part and kind of resistance are worked out on the device the same way the reference schema does it (a test compares all 887).
+- **Tests:** similarity, alternatives, video links, feel-it rules, categories and the device database pass. Still failing on purpose: the weight estimate (M4) and backup and restore (M3).
+- **Evals:** alternatives score 91 % with no wrong picks, against my draft; categories has 143 drafted cases. Both show *needs review* until you check them.
+
+**Done since, 17 December 2026:**
+
+- Both drafts reviewed: alternatives 91 % with no wrong picks, categories 143 of 143 agree. Both evals pass.
+- **Feel-it texts** for all 887 exercises (4.5): 60 written one by one, 827 from their movement pattern; all pass the rules and show on the exercise page with the *draft* tag.
+- **Chosen videos** for 54 of the 60 most common exercises (4.5), each checked to exist (`npm run eval:links`); the exercise page shows the video's title and channel. Five matches were dropped (a wrong variation, a machine instead of a bar, a comparison video, two swear words in titles) and one exercise had no good match; these six use the YouTube search link until you pin or choose better ones.
+
+**Still to do in M2:** read the 60 written feel-it texts and watch the 60 videos (the *Feel it, quality* eval stays at *needs review* until you mark them).
 
 **M1 so far, 17 December 2026.** Done on the PC; the two route checks need your phone (below).
 

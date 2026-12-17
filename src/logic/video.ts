@@ -1,9 +1,9 @@
 // "How to do it" video links (SPEC 4.5).
-import { notImplemented } from './notImplemented';
 
-/** YouTube search for "<name> exercise form", with every special character encoded. */
+/** YouTube search for "<name> exercise form", with every special character encoded ("'" too). */
 export function searchUrl(exerciseName: string): string {
-  return notImplemented('searchUrl', '4.5');
+  const q = encodeURIComponent(`${exerciseName} exercise form`).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `https://www.youtube.com/results?search_query=${q}`;
 }
 
 export interface VideoChoice {
@@ -13,5 +13,7 @@ export interface VideoChoice {
 
 /** Your pinned video beats the chosen one, which beats search. */
 export function videoFor(exercise: { name: string; chosenUrl?: string | null }, pinnedUrl?: string | null): VideoChoice {
-  return notImplemented('videoFor', '4.5');
+  if (pinnedUrl) return { url: pinnedUrl, kind: 'pinned' };
+  if (exercise.chosenUrl) return { url: exercise.chosenUrl, kind: 'chosen' };
+  return { url: searchUrl(exercise.name), kind: 'search' };
 }

@@ -1,0 +1,302 @@
+{
+  "Barbell_Bench_Press_-_Medium_Grip": {
+    "feelWhere": "Chest, mostly across the middle; triceps help at the top. Not the front of the shoulders.",
+    "cues": ["Pin your shoulder blades back and down before you unrack.", "Lower the bar to the lower chest with elbows about 45° from your body.", "Think of pushing your arms together, not just the bar up."],
+    "watchOut": "Elbows flared to 90°: the front of the shoulders takes over."
+  },
+  "Machine_Bench_Press": {
+    "feelWhere": "Chest, from the middle out to the armpits.",
+    "cues": ["Set the seat so the handles line up with your lower chest.", "Keep your shoulder blades back against the pad all the way.", "Squeeze the handles towards each other as you press."],
+    "watchOut": "Shoulders rolling forward at the end: the chest lets go."
+  },
+  "Dumbbell_Bench_Press": {
+    "feelWhere": "Chest, with a deeper stretch at the bottom than a barbell gives.",
+    "cues": ["Lower until you feel a stretch across the chest, elbows under the wrists.", "Press up and slightly in, so the dumbbells meet over your chest.", "Keep your shoulder blades pinned to the bench."],
+    "watchOut": "Dropping too deep with flared elbows: the stretch moves into the shoulders."
+  },
+  "Incline_Dumbbell_Press": {
+    "feelWhere": "Upper chest, just under the collarbones.",
+    "cues": ["Use a low incline, 30° or less, so the chest does the work.", "Lower the dumbbells to the top of your chest.", "Drive up and in towards your chin line."],
+    "watchOut": "Bench too steep: it turns into a shoulder press."
+  },
+  "Smith_Machine_Bench_Press": {
+    "feelWhere": "Chest, mostly the middle.",
+    "cues": ["Set the bench so the bar touches your lower chest, not your neck.", "Shoulder blades back and down before you unhook.", "Press with your elbows about 45° from your body."],
+    "watchOut": "Bench too far up the rails: the bar path pulls the shoulders into the work."
+  },
+  "Pushups": {
+    "feelWhere": "Chest, with the triceps and abs working to hold you straight.",
+    "cues": ["Hands just wider than your shoulders, fingers forward.", "Keep one straight line from head to heels.", "Lower until your chest is a fist from the floor."],
+    "watchOut": "Hips sagging: the lower back takes the strain and the chest does less."
+  },
+  "Dumbbell_Flyes": {
+    "feelWhere": "Chest, most at the stretch at the bottom.",
+    "cues": ["Keep a soft, fixed bend in the elbows the whole way.", "Open your arms until you feel a stretch across the chest.", "Bring the dumbbells together as if hugging a barrel."],
+    "watchOut": "Bending the elbows more as you lower: it becomes a press and the chest stretch is lost."
+  },
+  "Cable_Crossover": {
+    "feelWhere": "Chest, most at the squeeze where your hands meet.",
+    "cues": ["Step forward so the cables pull your arms back into a stretch.", "Sweep your hands down and together in an arc.", "Hold the squeeze for a second with your hands crossed."],
+    "watchOut": "Leaning in and pushing with the arms: the triceps and shoulders take over."
+  },
+  "Bent_Over_Barbell_Row": {
+    "feelWhere": "Upper back between the shoulder blades, and the lats.",
+    "cues": ["Hinge until your torso is close to 45° and keep your back flat.", "Pull the bar to your lower ribs, elbows going back.", "Squeeze your shoulder blades together at the top."],
+    "watchOut": "Standing up as you pull: the lower back and swing do the work."
+  },
+  "Seated_Cable_Rows": {
+    "feelWhere": "Middle back between the shoulder blades, and the lats.",
+    "cues": ["Sit tall with a slight bend in the knees.", "Pull the handle to your stomach, elbows close to your sides.", "Let the shoulder blades open forward on the way back, then squeeze them together."],
+    "watchOut": "Rocking the torso back and forth: momentum replaces the back muscles."
+  },
+  "One-Arm_Dumbbell_Row": {
+    "feelWhere": "Lats and the middle back on the working side.",
+    "cues": ["Brace a hand and knee on the bench and keep your back flat.", "Pull the dumbbell towards your hip, not your chest.", "Lower slowly until your arm is straight and the shoulder stretches forward."],
+    "watchOut": "Twisting the torso open to lift more: the back loses tension."
+  },
+  "Wide-Grip_Lat_Pulldown": {
+    "feelWhere": "Lats, down the sides of the back.",
+    "cues": ["Lean back slightly and lift your chest.", "Drive your elbows down towards your back pockets.", "Bring the bar to your upper chest, not behind your neck."],
+    "watchOut": "Pulling with the hands and biceps: think elbows, not hands."
+  },
+  "Pullups": {
+    "feelWhere": "Lats, down the sides of the back; biceps help.",
+    "cues": ["Start from a dead hang and pull your shoulders down first.", "Drive your elbows down to your sides.", "Lower all the way under control."],
+    "watchOut": "Kipping or half reps: the lats miss the stretch and the full pull."
+  },
+  "Barbell_Deadlift": {
+    "feelWhere": "Lower back holding steady, hamstrings and glutes doing the lifting.",
+    "cues": ["Bar over the middle of your foot, shins close to it.", "Brace your stomach and pull the slack out of the bar before it leaves the floor.", "Push the floor away and stand up with hips and shoulders rising together."],
+    "watchOut": "Rounding the back to reach the bar: keep it flat from start to finish."
+  },
+  "Standing_Military_Press": {
+    "feelWhere": "Front and side of the shoulders, triceps at the top.",
+    "cues": ["Squeeze your glutes and brace so your back stays straight.", "Press the bar straight up, moving your head back and then through.", "Finish with the bar over the middle of your foot."],
+    "watchOut": "Leaning back to press: it becomes an incline press and strains the lower back."
+  },
+  "Dumbbell_Shoulder_Press": {
+    "feelWhere": "Shoulders, mostly the front and sides.",
+    "cues": ["Start with the dumbbells at ear height, elbows slightly forward.", "Press up and slightly in without clanking them together.", "Keep your back against the pad."],
+    "watchOut": "Arching the lower back to finish reps: the weight is too heavy."
+  },
+  "Side_Lateral_Raise": {
+    "feelWhere": "Side of the shoulders.",
+    "cues": ["Lead with your elbows, not your hands.", "Raise to shoulder height, no higher.", "Lower slowly: the way down counts too."],
+    "watchOut": "Shrugging and swinging: the traps take over."
+  },
+  "Face_Pull": {
+    "feelWhere": "Rear shoulders and the upper back.",
+    "cues": ["Set the rope at about face height.", "Pull towards your face and spread the rope ends apart.", "Finish with your hands beside your ears, elbows high."],
+    "watchOut": "Leaning back and pulling with the arms: the rear shoulders do little."
+  },
+  "Reverse_Flyes": {
+    "feelWhere": "Rear shoulders, at the back of the shoulder.",
+    "cues": ["Hinge forward with a flat back.", "Keep a soft bend in the elbows and open your arms wide.", "Think of pushing the dumbbells out to the sides, not up."],
+    "watchOut": "Squeezing the shoulder blades hard: the upper back takes over from the rear shoulders."
+  },
+  "Machine_Shoulder_Military_Press": {
+    "feelWhere": "Front and side of the shoulders.",
+    "cues": ["Set the seat so the handles start at shoulder height.", "Keep your back and head against the pad.", "Press up without locking out hard at the top."],
+    "watchOut": "Seat too low: the range turns into a shrug at the bottom."
+  },
+  "Barbell_Curl": {
+    "feelWhere": "Biceps, the front of the upper arm.",
+    "cues": ["Pin your elbows to your sides.", "Curl the bar up without moving your shoulders forward.", "Lower all the way until your arms are straight."],
+    "watchOut": "Swinging the hips to start the rep: the biceps miss the hardest part."
+  },
+  "Hammer_Curls": {
+    "feelWhere": "Biceps and the forearm muscle on the thumb side.",
+    "cues": ["Hold the dumbbells with thumbs up the whole way.", "Keep elbows still at your sides.", "Lower slowly to a straight arm."],
+    "watchOut": "Curling across the body with a twist: keep it straight up and down."
+  },
+  "Preacher_Curl": {
+    "feelWhere": "Biceps, most at the stretch at the bottom.",
+    "cues": ["Set the pad so your armpits sit snug on top of it.", "Keep the back of your arms flat on the pad.", "Lower slowly to almost straight."],
+    "watchOut": "Dropping the weight at the bottom: it is where the biceps are most stretched; control it."
+  },
+  "Triceps_Pushdown": {
+    "feelWhere": "Triceps, the back of the upper arm.",
+    "cues": ["Pin your elbows to your sides.", "Push down until your arms are straight and squeeze.", "Let the bar rise only to where your forearms are level."],
+    "watchOut": "Elbows drifting forward and leaning over the bar: the chest and shoulders help out."
+  },
+  "EZ-Bar_Skullcrusher": {
+    "feelWhere": "Triceps, especially the long head at the back of the arm.",
+    "cues": ["Hold the bar over your forehead, upper arms angled slightly back.", "Bend only at the elbows to lower the bar behind your head.", "Extend until the arms are straight without letting the elbows flare."],
+    "watchOut": "Elbows flaring wide: the triceps lose tension and the elbows take strain."
+  },
+  "Dips_-_Triceps_Version": {
+    "feelWhere": "Triceps, with some chest and front shoulder.",
+    "cues": ["Keep your body upright, not leaning forward.", "Lower until your upper arms are about level with the floor.", "Press up to straight arms."],
+    "watchOut": "Going too deep with shoulders rolling forward: stop where the shoulders stay back."
+  },
+  "Cable_Rope_Overhead_Triceps_Extension": {
+    "feelWhere": "Triceps, most in the stretch behind your head.",
+    "cues": ["Face away from the cable with the rope behind your head.", "Keep your elbows pointing forward and close.", "Extend until your arms are straight, spreading the rope ends."],
+    "watchOut": "Elbows flaring out: the stretch on the triceps is lost."
+  },
+  "Barbell_Squat": {
+    "feelWhere": "Quads at the front of the thigh, glutes at the bottom.",
+    "cues": ["Brace your stomach before each rep.", "Push your knees out in line with your toes as you sit down.", "Stand up by driving through the middle of your foot."],
+    "watchOut": "Hips shooting up first: the lower back takes the load off the quads."
+  },
+  "Leg_Press": {
+    "feelWhere": "Quads, with the glutes at the bottom.",
+    "cues": ["Feet in the middle of the platform, shoulder width apart.", "Lower until your knees are well bent but your lower back stays on the pad.", "Push through your whole foot without locking the knees."],
+    "watchOut": "Hips rolling off the pad at the bottom: shorten the range there."
+  },
+  "Romanian_Deadlift": {
+    "feelWhere": "Hamstrings at the back of the thigh, and the glutes.",
+    "cues": ["Soft knees, push your hips straight back.", "Keep the bar close to your legs all the way down.", "Stop when your hamstrings are stretched and your back is still flat."],
+    "watchOut": "Bending the knees more to go lower: it turns into a squat and the hamstrings let go."
+  },
+  "Leg_Extensions": {
+    "feelWhere": "Quads, the front of the thigh.",
+    "cues": ["Line your knees up with the machine's pivot.", "Hold the handles and stay seated.", "Squeeze at the top for a second, lower slowly."],
+    "watchOut": "Kicking the weight up: momentum does the hardest part."
+  },
+  "Lying_Leg_Curls": {
+    "feelWhere": "Hamstrings, the back of the thigh.",
+    "cues": ["Keep your hips pressed into the pad.", "Curl your heels towards your glutes.", "Lower slowly until the legs are almost straight."],
+    "watchOut": "Hips lifting off the pad: the lower back helps and the hamstrings do less."
+  },
+  "Dumbbell_Lunges": {
+    "feelWhere": "Quads of the front leg, glutes at the bottom.",
+    "cues": ["Take a long enough step that the front shin stays fairly upright.", "Lower the back knee towards the floor.", "Push through the front heel to come back up."],
+    "watchOut": "Pushing off the back foot: the front leg does less of the work."
+  },
+  "Barbell_Hip_Thrust": {
+    "feelWhere": "Glutes, most at the top.",
+    "cues": ["Upper back on the bench, bar over your hips.", "Tuck your chin and ribs down.", "Drive through your heels and squeeze your glutes at the top."],
+    "watchOut": "Arching the lower back at the top: the glutes stop short."
+  },
+  "Standing_Calf_Raises": {
+    "feelWhere": "Calves, the back of the lower leg.",
+    "cues": ["Lower your heels until you feel a stretch.", "Pause at the bottom for a second.", "Rise as high as you can onto your toes."],
+    "watchOut": "Bouncing fast reps: the tendons spring the weight and the calves do little."
+  },
+  "Hack_Squat": {
+    "feelWhere": "Quads, the front of the thigh.",
+    "cues": ["Feet low on the platform for more quads.", "Keep your back flat against the pad.", "Lower until your thighs are at least level with the platform."],
+    "watchOut": "Heels lifting: move the feet or shorten the range."
+  },
+  "Cable_Crunch": {
+    "feelWhere": "Abs, the front of the stomach.",
+    "cues": ["Kneel and hold the rope beside your head.", "Curl your ribs towards your hips, rounding your back.", "Keep your hips still: only the spine bends."],
+    "watchOut": "Sitting back with the hips: it becomes a pull with the arms."
+  },
+  "Hanging_Leg_Raise": {
+    "feelWhere": "Abs, mostly the lower part.",
+    "cues": ["Hang still before each rep.", "Curl your pelvis up, not just your legs.", "Lower slowly without swinging."],
+    "watchOut": "Swinging the legs up: the hip flexors do the work, not the abs."
+  },
+  "Plank": {
+    "feelWhere": "Abs and core holding you straight.",
+    "cues": ["Elbows under your shoulders.", "Squeeze your glutes and pull your ribs down.", "Hold one straight line from head to heels."],
+    "watchOut": "Hips sagging or piking up: the abs stop working."
+  },
+  "Barbell_Shrug": {
+    "feelWhere": "Traps, the top of the shoulders.",
+    "cues": ["Lift your shoulders straight up towards your ears.", "Pause at the top for a second.", "Lower all the way down slowly."],
+    "watchOut": "Rolling the shoulders: it adds nothing; go straight up and down."
+  },
+  "Barbell_Incline_Bench_Press_-_Medium_Grip": {
+    "feelWhere": "Upper chest, under the collarbones.",
+    "cues": ["Use a low incline and pin your shoulder blades back.", "Lower the bar to the top of your chest.", "Press up over your upper chest, not your face."],
+    "watchOut": "Bench too steep: the front of the shoulders takes over."
+  },
+  "Close-Grip_Barbell_Bench_Press": {
+    "feelWhere": "Triceps, with the inner chest.",
+    "cues": ["Grip just inside shoulder width.", "Keep your elbows close to your body.", "Lower to the lower chest and press straight up."],
+    "watchOut": "Gripping too narrow: the wrists take strain without more triceps work."
+  },
+  "Chin-Up": {
+    "feelWhere": "Lats and biceps.",
+    "cues": ["Palms facing you, shoulder width apart.", "Pull your chest towards the bar.", "Lower all the way to a straight arm."],
+    "watchOut": "Half reps at the top: the lats miss the stretch."
+  },
+  "Seated_Leg_Curl": {
+    "feelWhere": "Hamstrings, the back of the thigh.",
+    "cues": ["Lock the thigh pad down firmly.", "Sit tall or lean slightly forward for more stretch.", "Curl down fully and come back up slowly."],
+    "watchOut": "Rushing the way up: the hamstrings lose the stretch."
+  },
+  "Front_Barbell_Squat": {
+    "feelWhere": "Quads, with the upper back holding the bar.",
+    "cues": ["Bar on the front of your shoulders, elbows high.", "Keep your torso upright as you sit down.", "Drive your elbows up as you stand."],
+    "watchOut": "Elbows dropping: the bar rolls forward and the upper back rounds."
+  },
+  "Goblet_Squat": {
+    "feelWhere": "Quads and glutes.",
+    "cues": ["Hold the weight against your chest.", "Sit down between your heels, knees out.", "Keep your chest up and stand through the middle of your foot."],
+    "watchOut": "Heels lifting: widen the stance a little."
+  },
+  "Sumo_Deadlift": {
+    "feelWhere": "Hamstrings, glutes and inner thighs.",
+    "cues": ["Wide stance, toes out, grip inside your knees.", "Push your knees out over your toes.", "Push the floor apart as you stand."],
+    "watchOut": "Hips rising first: the lower back takes over."
+  },
+  "Seated_Calf_Raise": {
+    "feelWhere": "Calves, the lower part deep under the main calf.",
+    "cues": ["Pad on your lower thighs, balls of your feet on the edge.", "Lower for a full stretch.", "Pause at the top and the bottom."],
+    "watchOut": "Short bouncy reps: use the full range."
+  },
+  "Dumbbell_Bicep_Curl": {
+    "feelWhere": "Biceps, the front of the upper arm.",
+    "cues": ["Start with palms facing in and turn them up as you curl.", "Keep your elbows still.", "Lower slowly to a straight arm."],
+    "watchOut": "Swinging the body: the weight is too heavy."
+  },
+  "EZ-Bar_Curl": {
+    "feelWhere": "Biceps, the front of the upper arm.",
+    "cues": ["Hold the angled grip that feels easiest on your wrists.", "Keep your elbows at your sides.", "Squeeze at the top and lower slowly."],
+    "watchOut": "Shoulders moving forward at the top: the front of the shoulders joins in."
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+    "feelWhere": "Triceps, most at the bottom.",
+    "cues": ["Pin your elbows to your sides.", "Push down and spread the rope ends apart.", "Let the rope rise until the forearms are level."],
+    "watchOut": "Leaning over the rope: the chest helps push."
+  },
+  "Close-Grip_Front_Lat_Pulldown": {
+    "feelWhere": "Lats, the lower part of the back's sides.",
+    "cues": ["Use a narrow grip and lean back slightly.", "Pull your elbows down to your sides.", "Let your arms stretch fully at the top."],
+    "watchOut": "Pulling the bar to your stomach by leaning far back: it becomes a row."
+  },
+  "T-Bar_Row_with_Handle": {
+    "feelWhere": "Middle back and lats.",
+    "cues": ["Hinge forward with a flat back.", "Pull the handle to your chest.", "Squeeze your shoulder blades together at the top."],
+    "watchOut": "Standing up as you pull: the back muscles do less."
+  },
+  "Dumbbell_Shrug": {
+    "feelWhere": "Traps, the top of the shoulders.",
+    "cues": ["Hold the dumbbells at your sides.", "Lift your shoulders straight up.", "Pause at the top, lower slowly."],
+    "watchOut": "Bending the elbows: it becomes a pull with the arms."
+  },
+  "Arnold_Dumbbell_Press": {
+    "feelWhere": "Shoulders, front and sides.",
+    "cues": ["Start with palms facing you in front of your shoulders.", "Rotate the palms forward as you press up.", "Reverse the turn on the way down."],
+    "watchOut": "Rushing the turn: the shoulders lose control at the bottom."
+  },
+  "Hyperextensions_Back_Extensions": {
+    "feelWhere": "Lower back, glutes and hamstrings.",
+    "cues": ["Pad just below your hips.", "Lower with a flat back.", "Rise until your body is straight, not past it."],
+    "watchOut": "Arching far past straight: the lower back is over-stretched."
+  },
+  "Crunches": {
+    "feelWhere": "Abs, the upper part.",
+    "cues": ["Hands beside your head, not pulling it.", "Curl your shoulders off the floor.", "Breathe out as you curl up."],
+    "watchOut": "Pulling on the neck: keep the chin off the chest."
+  },
+  "Ab_Roller": {
+    "feelWhere": "Abs, holding your back straight.",
+    "cues": ["Start on your knees with the wheel under your shoulders.", "Roll out only as far as you can keep your back flat.", "Pull back with your abs, not your hips."],
+    "watchOut": "Lower back sagging at the far end: roll out less."
+  },
+  "Butterfly": {
+    "feelWhere": "Chest, most at the squeeze.",
+    "cues": ["Set the seat so the handles are at chest height.", "Keep a soft bend in the elbows.", "Bring the handles together and squeeze."],
+    "watchOut": "Shoulders rolling forward: keep the shoulder blades back."
+  },
+  "Parallel_Bar_Dip": {
+    "feelWhere": "Lower chest and triceps.",
+    "cues": ["Lean forward a little for more chest.", "Lower until your shoulders are just below your elbows.", "Press up to straight arms."],
+    "watchOut": "Going too deep with shoulders rolling forward: stop sooner."
+  }
+}

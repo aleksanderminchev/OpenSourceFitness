@@ -30,6 +30,11 @@ describe('alternatives (SPEC 4.6)', () => {
     );
   });
 
+  it('other equipment shows the best of each kind first', () => {
+    const kinds = alternatives(machineBench, catalogue).otherKind.slice(0, 3).map((e) => e.resistance);
+    expect(new Set(kinds).size).toBe(3);
+  });
+
   it('at most 5 in each list', () => {
     const a = alternatives(byId('Barbell_Bench_Press_-_Medium_Grip'), catalogue);
     expect(a.sameKind.length).toBeLessThanOrEqual(5);

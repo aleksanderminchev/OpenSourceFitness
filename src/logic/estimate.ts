@@ -32,9 +32,31 @@ export function e1rm(weightKg: number, reps: number): number | null {
   return notImplemented('e1rm', '4.3');
 }
 
-/** Similarity score between two exercises (0 when they cannot be compared). */
+function jaccard(a: string[], b: string[]): number {
+  const A = new Set(a);
+  const B = new Set(b);
+  const union = new Set([...A, ...B]).size;
+  if (!union) return 0;
+  let shared = 0;
+  for (const x of A) if (B.has(x)) shared++;
+  return shared / union;
+}
+
+/**
+ * Similarity score between two exercises (SPEC 4.3 step 1): main muscles up to 3, other muscles up to 1,
+ * same mechanic 1, same movement pattern 2, same kind of resistance 1. 0 when they cannot be compared:
+ * they push or pull differently, or share no main muscle.
+ */
 export function similarity(a: Exercise, b: Exercise): number {
-  return notImplemented('similarity', '4.3');
+  if ((a.force ?? null) !== (b.force ?? null)) return 0;
+  if (!a.primaryMuscles.some((m) => b.primaryMuscles.includes(m))) return 0;
+  return (
+    3 * jaccard(a.primaryMuscles, b.primaryMuscles) +
+    jaccard(a.secondaryMuscles, b.secondaryMuscles) +
+    (a.mechanic && a.mechanic === b.mechanic ? 1 : 0) +
+    (a.pattern && a.pattern === b.pattern ? 2 : 0) +
+    (a.resistance === b.resistance ? 1 : 0)
+  );
 }
 
 export function suggestWeight(

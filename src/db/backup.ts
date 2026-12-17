@@ -8,7 +8,11 @@ export interface KeyValue {
 
 /** The random installation ID: made once on first start, then kept. Never a hardware ID. */
 export function deviceId(store: KeyValue, randomUuid: () => string): string {
-  return notImplemented('deviceId', '6');
+  const existing = store.get('device_id');
+  if (existing) return existing;
+  const id = randomUuid();
+  store.set('device_id', id);
+  return id;
 }
 
 export interface Row {
