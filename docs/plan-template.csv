@@ -1,0 +1,14 @@
+program,week,day,order,exercise,sets,reps,weight (kg),rir,rest,technique,superset,substitutes,notes
+Upper Lower,1,Upper A,1,Barbell Bench Press - Medium Grip,3,6-8,80,2,2-3 min,,,Dumbbell Bench Press; Machine Bench Press,Pause on the chest
+Upper Lower,1,Upper A,2,Bent Over Barbell Row,3,8-10,70,2,2 min,,,Seated Cable Rows,
+Upper Lower,1,Upper A,3,Incline Dumbbell Press,3,8-10,26,1,2 min,,,,
+Upper Lower,1,Upper A,4,Wide-Grip Lat Pulldown,3,10-12,,1,90 s,,,,
+Upper Lower,1,Upper A,5,Side Lateral Raise,3,12-15,10,0,60 s,drop set,A,,
+Upper Lower,1,Upper A,6,Face Pull,3,12-15,,1,60 s,,A,,
+Upper Lower,1,Rest,,,,,,,,,,,
+Upper Lower,1,Lower A,1,Barbell Squat,3,5-7,100,2,3 min,,,Smith Machine Squat; Leg Press,
+Upper Lower,1,Lower A,2,Romanian Deadlift,3,8-10,90,2,2-3 min,,,,
+Upper Lower,1,Lower A,3,Leg Extensions,3,10-12,,0,90 s,rest-pause,,,
+Upper Lower,1,Lower A,4,Lying Leg Curls,3,10-12,,0,90 s,,,Seated Leg Curl,
+Upper Lower,1,Lower A,5,Standing Calf Raises,4,10-15,,1,60 s,,,,Pause at the bottom
+Upper Lower,2,Upper A,1,Barbell Bench Press - Medium Grip,3,6-8,82.5,1,2-3 min,,,Dumbbell Bench Press; Machine Bench Press,Pause on the chest

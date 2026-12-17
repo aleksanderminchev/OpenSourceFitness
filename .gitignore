@@ -16,3 +16,6 @@ backups/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Your own training plans (often copyrighted): try them locally, never commit them
+imports/private/
