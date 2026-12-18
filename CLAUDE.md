@@ -14,6 +14,26 @@ A free, open-source workout logger for phones (repo: OpenSourceFitness; the app'
 - **Never commit:** secrets (`.env`, `supabase/.temp`), anyone's data, or paid/copyrighted training programs (`imports/private/` is git-ignored; import test files are generated). Never include free-exercise-db's images.
 - **Commits** are authored and committed as Aleksander Minchev with the GitHub noreply address on the repo's first commit (`git log -1 --format=%ae b5c9a77`), not the global git email. **No `Co-Authored-By: Claude` or any Claude attribution** in commits or PRs. Commit and push only when asked; check `git ls-files` and grep for secrets before every push. The repository is public.
 
+## Implementation journey
+
+Every change, however small, goes through these steps in order. Don't skip ahead with known errors.
+
+1. **Tests first**, then the code (SPEC 8): write or update the tests for the behaviour, then make the change.
+2. **Type check:** `npm run typecheck`. Zero errors.
+3. **Lint:** `npm run lint` (ESLint, `--max-warnings 0`). Fix every error *and* warning in the code; `npm run lint:fix` does the mechanical ones. Never silence a rule with a disable comment or by loosening `eslint.config.js` to get past it; if a rule is wrong for this project, change the config on purpose and say why.
+4. **Tests:** `npm test`. Fix the code until they pass. Change a test only when it contradicts the spec, and then say so.
+5. **Evals** when logic or content changed: `npm run eval`.
+6. **Clean comments:** run the `clean-comments` skill on the files you changed.
+7. **Full check:** `npm run check` (type check, lint, tests, evals, database tests). After changing screens or storage, also `npm run build:web` and `npm run e2e:web`. Then commit, only when asked. To put it on the phone: `npm run publish:phone` (checks, then `eas update`).
+
+## TypeScript
+
+- `strict`, plus `noUnusedLocals`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride` (tsconfig.json).
+- No `any` (use `unknown` and narrow); no non-null `!` (narrow with a check or a type guard); `import type` / inline `type` for types.
+- No floating promises: `await` them, or `void x.catch(...)` when fire-and-forget is meant.
+- Prefer pure functions on plain data for logic (`src/logic`, `src/workout/actions.ts`), with React only in screens and providers.
+- Narrow types at the edges (database rows, JSON files, user input) and keep the inside fully typed.
+
 ## Spec map (`docs/SPEC.md`)
 
 | Section | Contents |
@@ -48,7 +68,7 @@ A free, open-source workout logger for phones (repo: OpenSourceFitness; the app'
 
 ```
 supabase start | supabase test db | supabase db reset | supabase stop   # needs Docker Desktop running
-npm test | npm run eval | npm run eval:links | npm run typecheck | npm run check
+npm run typecheck | npm run lint | npm run lint:fix | npm test | npm run eval | npm run eval:links | npm run check | npm run build:web | npm run e2e:web | npm run publish:phone
 ```
 
 On this Windows PC `supabase` is a Scoop shim (`%USERPROFILE%\scoop\shims`). In PowerShell add it to PATH first; Git Bash does not see it.
@@ -71,3 +91,4 @@ Expo's own rules for agents (install with `npx expo install`, read the versioned
 - `design-system`: change the Claude design system artifact safely.
 - `db-migration`: add a reference-schema migration, test first.
 - `spec-change`: add or change a feature in the spec.
+- `clean-comments`: remove needless comments from changed code (the last step of the journey).

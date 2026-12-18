@@ -25,12 +25,14 @@ describe('metric and imperial (SPEC 4.16)', () => {
     expect(prefillWeight(83.91, 'kg', metric)).toBe(85);
   });
 
-  it('swapping and swapping back shows identical numbers', () => {
+  it('swapping and swapping back shows identical numbers, and stored values never change', () => {
     const stored = [100, 83.91, 61.23, 7.5];
-    const there = stored.map((kg) => showWeight(kg, 'lb'));
-    const back = stored.map((kg) => showWeight(kg, 'kg'));
-    expect(there).toHaveLength(4);
-    expect(back).toEqual(stored);
+    const copy = [...stored];
+    const before = stored.map((kg) => showWeight(kg, 'kg'));
+    stored.map((kg) => showWeight(kg, 'lb'));
+    expect(stored.map((kg) => showWeight(kg, 'kg'))).toEqual(before);
+    expect(stored).toEqual(copy);
+    expect(before).toEqual([100, 83.9, 61.2, 7.5]); // one decimal (SPEC 4.16)
   });
 
   it('each unit keeps its own step', () => {

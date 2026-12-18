@@ -41,6 +41,76 @@ export const migrations: string[] = [
     updated_at       text not null
   );
   `,
+
+  // 2 (M3): workouts, their exercises and sets; saved workouts (SPEC 4.1–4.9, 4.11)
+  `
+  create table workouts (
+    id          text primary key,
+    device_id   text not null,
+    routine_id  text,
+    name        text,
+    notes       text,
+    started_at  text not null,
+    finished_at text,
+    check (finished_at is null or finished_at >= started_at)
+  );
+  create index workouts_finished_idx on workouts (finished_at);
+
+  create table workout_exercises (
+    id              text primary key,
+    device_id       text not null,
+    workout_id      text not null references workouts (id) on delete cascade,
+    exercise_id     text not null,
+    position        integer not null check (position >= 0),
+    rest_s          integer check (rest_s between 0 and 1800),
+    superset_group  integer check (superset_group >= 0),
+    substituted_for text
+  );
+  create index workout_exercises_exercise_idx on workout_exercises (exercise_id);
+
+  create table sets (
+    id                  text primary key,
+    device_id           text not null,
+    workout_exercise_id text not null references workout_exercises (id) on delete cascade,
+    position            integer not null check (position >= 0),
+    kind                text not null default 'normal' check (kind in ('normal', 'drop', 'rest_pause')),
+    parent_set_id       text,
+    weight_kg           real check (weight_kg >= 0),
+    reps                integer check (reps >= 0),
+    duration_s          integer check (duration_s >= 0),
+    distance_m          real check (distance_m >= 0),
+    is_warmup           integer not null default 0 check (is_warmup in (0, 1)),
+    to_failure          integer not null default 0 check (to_failure in (0, 1)),
+    partial_reps        integer not null default 0 check (partial_reps >= 0),
+    rest_after_s        integer check (rest_after_s between 0 and 1800),
+    logged_at           text
+  );
+
+  create table routines (
+    id         text primary key,
+    device_id  text not null,
+    name       text not null check (length(trim(name)) between 1 and 80),
+    position   integer not null default 0,
+    archived   integer not null default 0 check (archived in (0, 1)),
+    created_at text not null
+  );
+
+  create table routine_exercises (
+    id             text primary key,
+    device_id      text not null,
+    routine_id     text not null references routines (id) on delete cascade,
+    exercise_id    text not null,
+    position       integer not null check (position >= 0),
+    superset_group integer check (superset_group >= 0),
+    rest_s         integer check (rest_s between 0 and 1800),
+    target_sets    integer not null check (target_sets between 1 and 20),
+    rep_min        integer not null check (rep_min >= 0),
+    rep_max        integer not null check (rep_max >= rep_min),
+    set_kind       text not null default 'normal' check (set_kind in ('normal', 'drop', 'rest_pause')),
+    rest_after_s   text not null default '[]',
+    substitutes    text not null default '[]'
+  );
+  `,
 ];
 
 export function schemaVersion(db: SqlDb): number {

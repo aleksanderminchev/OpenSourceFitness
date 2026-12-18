@@ -1,5 +1,4 @@
 // Rest timer, break timer and the minimised bar (SPEC 4.1, 4.9).
-import { notImplemented } from './notImplemented';
 
 export interface GapContext {
   /** Set on this gap by you. */
@@ -16,17 +15,17 @@ export interface GapContext {
 
 /** How long the rest after a set is: first match wins (SPEC 4.1). */
 export function restForGap(ctx: GapContext): number {
-  return notImplemented('restForGap', '4.1');
+  const first = [ctx.gapS, ctx.sameGapLastTimeS, ctx.routineGapS, ctx.afterWarmup ? ctx.warmupRestS : null, ctx.exerciseRestS];
+  return first.find((x): x is number => x !== null && x !== undefined) ?? ctx.defaultRestS;
 }
 
 /** Rest actually taken between consecutive logged sets, in seconds. */
 export function restTaken(loggedAt: string[]): number[] {
-  return notImplemented('restTaken', '4.1');
+  return loggedAt.slice(1).map((t, i) => Math.round((Date.parse(t) - Date.parse(loggedAt[i])) / 1000));
 }
 
-/** Gives every gap of an exercise the same rest. */
 export function setAllGaps(gapCount: number, seconds: number): number[] {
-  return notImplemented('setAllGaps', '4.1');
+  return Array.from({ length: gapCount }, () => seconds);
 }
 
 export interface Timer {
@@ -41,21 +40,25 @@ export interface AlertScheduler {
 }
 
 export function startRest(now: number, seconds: number, alerts: AlertScheduler): Timer {
-  return notImplemented('startRest', '4.1');
+  const endsAt = now + seconds * 1000;
+  return { endsAt, notificationId: alerts.schedule(endsAt) };
 }
 
 export function remainingS(timer: Timer, now: number): number {
-  return notImplemented('remainingS', '4.1');
+  return Math.max(0, Math.ceil((timer.endsAt - now) / 1000));
 }
 
 /** ±15 s: moves the end time and the alert; never below now. */
 export function adjustRest(timer: Timer, deltaS: number, now: number, alerts: AlertScheduler): Timer {
-  return notImplemented('adjustRest', '4.1');
+  if (timer.notificationId) alerts.cancel(timer.notificationId);
+  const endsAt = Math.max(now, timer.endsAt + deltaS * 1000);
+  return { endsAt, notificationId: endsAt > now ? alerts.schedule(endsAt) : null };
 }
 
 /** Skip: the timer ends now and its alert is cancelled. */
 export function skipRest(timer: Timer, alerts: AlertScheduler): null {
-  return notImplemented('skipRest', '4.1');
+  if (timer.notificationId) alerts.cancel(timer.notificationId);
+  return null;
 }
 
 export interface KeyValueStore {
@@ -65,11 +68,11 @@ export interface KeyValueStore {
 
 /** Compact bar or full view; compact until you choose otherwise, then remembered. */
 export function restViewMode(store: KeyValueStore): 'compact' | 'full' {
-  return notImplemented('restViewMode', '4.1');
+  return store.get('rest_view') === 'full' ? 'full' : 'compact';
 }
 
 export function setRestViewMode(store: KeyValueStore, mode: 'compact' | 'full'): void {
-  return notImplemented('setRestViewMode', '4.1');
+  store.set('rest_view', mode);
 }
 
 export interface AppTimers {
@@ -81,20 +84,22 @@ export interface AppTimers {
 
 /** Shrinks the active workout to the bar; timers carry on untouched. */
 export function minimise(state: AppTimers): AppTimers {
-  return notImplemented('minimise', '4.9');
+  return { ...state, minimised: true };
 }
 
 /** The one timer the minimised bar shows: the rest over the break (SPEC 4.9). */
 export function barTimer(state: AppTimers, now: number): { label: 'REST' | 'BREAK'; remainingS: number } | null {
-  return notImplemented('barTimer', '4.9');
+  if (state.rest && remainingS(state.rest, now) > 0) return { label: 'REST', remainingS: remainingS(state.rest, now) };
+  if (state.break) return { label: 'BREAK', remainingS: remainingS(state.break, now) };
+  return null;
 }
 
 /** The break timer's floating pill hides while the workout is minimised. */
 export function breakPillVisible(state: AppTimers): boolean {
-  return notImplemented('breakPillVisible', '4.9');
+  return !state.minimised && state.break !== null;
 }
 
 /** Only one active workout at a time. */
 export function canStartWorkout(state: AppTimers): boolean {
-  return notImplemented('canStartWorkout', '4.9');
+  return state.activeWorkoutId === null;
 }

@@ -68,14 +68,11 @@ export default function ExercisesTab() {
           ))}
         </ScrollView>
         <View style={{ flexDirection: 'row', gap: space['2'], flexWrap: 'wrap' }}>
-          {(Object.keys(filterNames) as FilterKey[]).map((k) => (
-            <Chip
-              key={k}
-              label={filters[k] ? `${filterNames[k]}: ${k === 'pattern' ? patternLabel(filters[k]!) : filters[k]}` : `${filterNames[k]} ▾`}
-              on={!!filters[k]}
-              onPress={() => setOpen(k)}
-            />
-          ))}
+          {(Object.keys(filterNames) as FilterKey[]).map((k) => {
+            const value = filters[k];
+            const shown = value && (k === 'pattern' ? patternLabel(value) : value);
+            return <Chip key={k} label={shown ? `${filterNames[k]}: ${shown}` : `${filterNames[k]} ▾`} on={!!value} onPress={() => setOpen(k)} />;
+          })}
         </View>
       </View>
       <FlatList
@@ -94,7 +91,7 @@ export default function ExercisesTab() {
         )}
       />
       <Sheet visible={open !== null} title={open ? filterNames[open] : ''} onClose={() => setOpen(null)}>
-        {open ? <OptionList options={options[open]} selected={filters[open] ? [filters[open]!] : []} onSelect={(v) => pick(open, v)} /> : null}
+        {open ? <OptionList options={options[open]} selected={[filters[open]].filter((v): v is string => !!v)} onSelect={(v) => pick(open, v)} /> : null}
       </Sheet>
     </SafeAreaView>
   );

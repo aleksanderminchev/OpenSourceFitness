@@ -1,8 +1,11 @@
+import { BottomTabBar } from 'expo-router/tabs';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 
 import { TabIcon, type TabIconName } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { touch, type as typeStyles } from '@/design/tokens';
+import { MiniBar } from '@/workout/ui/MiniBar';
 
 const tabs: { name: string; title: string; icon: TabIconName }[] = [
   { name: 'index', title: 'Workout', icon: 'workout' },
@@ -14,6 +17,12 @@ export default function TabLayout() {
   const { c } = useTheme();
   return (
     <Tabs
+      tabBar={(props) => (
+        <View>
+          <MiniBar />
+          <BottomTabBar {...props} />
+        </View>
+      )}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: c.bg },

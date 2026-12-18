@@ -5,7 +5,6 @@ import type { Exercise, TrackingType } from '@/logic/types';
 import type { KeyValue } from './backup';
 import type { SqlDb } from './sql';
 
-/** The settings table as a key-value store. */
 export function settingsStore(db: SqlDb): KeyValue {
   return {
     get: (key) => db.get<{ value: string }>('select value from settings where key = ?', [key])?.value ?? null,
@@ -70,7 +69,7 @@ export function addCustomExercise(db: SqlDb, e: NewExercise, ids: { id: string; 
     [ids.id, ids.deviceId, name, e.category ?? 'strength', e.trackingType ?? 'weight_reps', e.equipment, e.force ?? null, e.mechanic ?? null,
       JSON.stringify(e.primaryMuscles), JSON.stringify(e.secondaryMuscles ?? []), e.pattern, ids.now],
   );
-  return getCustomExercise(db, ids.id)!;
+  return mustGet(db, ids.id);
 }
 
 export function updateCustomExercise(db: SqlDb, id: string, e: NewExercise): Exercise {
@@ -82,7 +81,13 @@ export function updateCustomExercise(db: SqlDb, id: string, e: NewExercise): Exe
     [name, e.category ?? 'strength', e.trackingType ?? 'weight_reps', e.equipment, e.force ?? null, e.mechanic ?? null,
       JSON.stringify(e.primaryMuscles), JSON.stringify(e.secondaryMuscles ?? []), e.pattern, id],
   );
-  return getCustomExercise(db, id)!;
+  return mustGet(db, id);
+}
+
+function mustGet(db: SqlDb, id: string): Exercise {
+  const e = getCustomExercise(db, id);
+  if (!e) throw new Error(`Custom exercise ${id} was not saved`);
+  return e;
 }
 
 /** Archived exercises leave lists and alternatives but keep their history (SPEC 4: never deleted once used). */

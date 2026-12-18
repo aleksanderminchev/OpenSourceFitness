@@ -29,7 +29,8 @@ export interface Suggestion {
 
 /** Estimated one-rep max, Epley: weight × (1 + reps ÷ 30), from sets of 1 to 12 reps; null outside that. */
 export function e1rm(weightKg: number, reps: number): number | null {
-  return notImplemented('e1rm', '4.3');
+  if (!(weightKg > 0) || reps < 1 || reps > 12) return null;
+  return reps === 1 ? weightKg : weightKg * (1 + reps / 30);
 }
 
 function jaccard(a: string[], b: string[]): number {

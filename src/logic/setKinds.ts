@@ -1,20 +1,28 @@
 // Drop sets, rest-pause sets and the past-failure counter (SPEC 4.8).
-import { notImplemented } from './notImplemented';
+import { e1rm } from './estimate';
 import type { LoggedSet } from './types';
 
 /** Suggested drop weights: each one `percent` below the previous, rounded down to the step. */
 export function dropWeights(topKg: number, percent: number, stepKg: number, count: number): number[] {
-  return notImplemented('dropWeights', '4.8');
+  const out: number[] = [];
+  let w = topKg;
+  for (let i = 0; i < count; i++) {
+    w = Math.round(Math.floor((w * (1 - percent / 100)) / stepKg + 1e-9) * stepKg * 100) / 100;
+    out.push(w);
+  }
+  return out;
 }
 
 /** Whether the rest timer runs after this set: not between drops or mini-sets, only after the last. */
 export function restAfter(sets: LoggedSet[], index: number): boolean {
-  return notImplemented('restAfter', '4.8');
+  const next = sets[index + 1];
+  if (!next) return true;
+  const chain = sets[index].parentSetId ?? sets[index].id;
+  return !(next.kind !== 'normal' && next.parentSetId === chain);
 }
 
-/** Seconds left in a rest-pause pause. */
 export function pauseRemainingS(startedAt: number, pauseS: number, now: number): number {
-  return notImplemented('pauseRemainingS', '4.8');
+  return Math.max(0, Math.ceil(pauseS - (now - startedAt) / 1000));
 }
 
 export interface PastFailure {
@@ -26,7 +34,11 @@ export interface PastFailure {
 
 /** Reps past failure: drop reps + mini-set reps + partials. */
 export function pastFailure(sets: LoggedSet[]): PastFailure {
-  return notImplemented('pastFailure', '4.8');
+  const sum = (xs: LoggedSet[]) => xs.reduce((a, s) => a + (s.reps ?? 0), 0);
+  const drops = sum(sets.filter((s) => s.kind === 'drop'));
+  const miniSets = sum(sets.filter((s) => s.kind === 'rest_pause'));
+  const partials = sets.reduce((a, s) => a + (s.partialReps ?? 0), 0);
+  return { drops, miniSets, partials, total: drops + miniSets + partials };
 }
 
 export interface ExerciseStats {
@@ -39,5 +51,14 @@ export interface ExerciseStats {
 
 /** Averages and e1RM from top sets only; volume counts every drop and mini-set; warm-ups left out. */
 export function exerciseStats(sets: LoggedSet[]): ExerciseStats {
-  return notImplemented('exerciseStats', '4.8');
+  const work = sets.filter((s) => !s.isWarmup);
+  const top = work.filter((s) => s.kind === 'normal');
+  const e1rms = top.map((s) => (s.weightKg != null && s.reps != null ? e1rm(s.weightKg, s.reps) : null)).filter((x): x is number => x !== null);
+  return {
+    workingSets: top.length,
+    avgReps: top.length ? top.reduce((a, s) => a + (s.reps ?? 0), 0) / top.length : 0,
+    topWeightKg: Math.max(0, ...top.map((s) => s.weightKg ?? 0)),
+    bestE1rmKg: e1rms.length ? Math.max(...e1rms) : null,
+    volumeKg: work.reduce((a, s) => a + (s.weightKg ?? 0) * (s.reps ?? 0), 0),
+  };
 }

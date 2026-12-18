@@ -63,7 +63,7 @@ export default function EditExercise() {
       <Choices title="Equipment" values={EQUIPMENT} label={cap} selected={(v) => form.equipment === v} onPick={(equipment) => set({ equipment })} />
       <Choices title="Movement" values={PATTERNS} label={(p) => cap(patternLabel(p))} selected={(p) => form.pattern === p} onPick={(pattern) => set({ pattern })} />
       <Choices title="Push or pull" values={forces} label={cap} selected={(f) => form.force === f} onPick={(force) => set({ force })} />
-      <Choices title="What you log" values={tracking.map((t) => t.value)} label={(v) => tracking.find((t) => t.value === v)!.label} selected={(v) => form.trackingType === v} onPick={(trackingType) => set({ trackingType })} />
+      <Choices title="What you log" values={tracking.map((t) => t.value)} label={(v) => tracking.find((t) => t.value === v)?.label ?? v} selected={(v) => form.trackingType === v} onPick={(trackingType) => set({ trackingType })} />
       <T variant="small" color="textMuted">Files under: {summary}</T>
       {error ? <T color="danger">{error}</T> : null}
       <Button kind="primary" wide label={existing ? 'Save changes' : 'Add exercise'} onPress={save} />

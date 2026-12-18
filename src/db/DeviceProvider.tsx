@@ -1,7 +1,7 @@
 // Opens the device database once, runs its migrations, and gives screens the device ID and the exercises
 // (built-in catalogue plus your custom ones). SPEC 2 "Device ID", 6.
 import { randomUUID } from 'expo-crypto';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
 import { EmptyState, Spinner } from '@/design/components';
@@ -10,7 +10,7 @@ import { catalogue } from '@/logic/catalogue';
 import type { Exercise } from '@/logic/types';
 
 import { deviceId as getDeviceId } from './backup';
-import { openDeviceDb } from './expoDb';
+import { openDeviceDb, prepareDeviceDb } from './expoDb';
 import { migrate } from './migrations';
 import type { SqlDb } from './sql';
 import { listCustomExercises, settingsStore } from './store';
@@ -45,13 +45,54 @@ function tryOpen(): Opened {
   }
 }
 
+// Opened once. On the phone at once. On the web after the SQLite worker has loaded (prepareDeviceDb), and never
+// during Expo's static render in Node, where the server snapshot keeps the spinner on the page.
+let openedOnce: Opened | undefined;
+let starting = false;
+const listeners = new Set<() => void>();
+
+const HELD = /Access Handle|another open/i;
+
+/** A reloaded page can start before the old one has let go of the database file; retry for a few seconds. */
+async function openOnWeb(): Promise<Opened> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await prepareDeviceDb();
+      const opened = tryOpen();
+      if (!opened || !('error' in opened) || !HELD.test(opened.error) || attempt >= 12) return opened;
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (!HELD.test(message) || attempt >= 12) return { error: message };
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+
+function startOnWeb() {
+  if (starting || openedOnce !== undefined) return;
+  starting = true;
+  void openOnWeb()
+    .then((opened) => {
+      openedOnce = opened && 'error' in opened && HELD.test(opened.error)
+        ? { error: 'the app is open in another tab or window; close it there and reload this page' }
+        : opened;
+    })
+    .finally(() => listeners.forEach((l) => l()));
+}
+
+const subscribe = (onChange: () => void) => {
+  listeners.add(onChange);
+  if (Platform.OS === 'web') startOnWeb();
+  return () => { listeners.delete(onChange); };
+};
+const clientSnapshot = (): Opened => {
+  if (openedOnce === undefined && Platform.OS !== 'web') openedOnce = tryOpen();
+  return openedOnce ?? null;
+};
+const serverSnapshot = (): Opened => null;
+
 export function DeviceProvider({ children }: { children: ReactNode }) {
-  // On the phone the database opens at once. On the web it opens in the browser after the page loads:
-  // Expo renders the web pages ahead of time in Node, where there is no database.
-  const [opened, setOpened] = useState<Opened>(() => (Platform.OS === 'web' ? null : tryOpen()));
-  useEffect(() => {
-    if (opened === null) setOpened(tryOpen());
-  }, [opened]);
+  const opened = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   if (opened === null) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -66,11 +107,11 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
 }
 
 function Ready({ db, deviceId, children }: { db: SqlDb; deviceId: string; children: ReactNode }) {
-  const [version, setVersion] = useState(0);
-  const refresh = useCallback(() => setVersion((v) => v + 1), []);
+  const [customs, setCustoms] = useState(() => listCustomExercises(db, { includeArchived: true }));
+  const refresh = useCallback(() => setCustoms(listCustomExercises(db, { includeArchived: true })), [db]);
 
   const value = useMemo<Device>(() => {
-    const exercises = [...catalogue, ...listCustomExercises(db, { includeArchived: true })];
+    const exercises = [...catalogue, ...customs];
     const index = new Map(exercises.map((e) => [e.id, e]));
     return {
       db,
@@ -81,9 +122,7 @@ function Ready({ db, deviceId, children }: { db: SqlDb; deviceId: string; childr
       byId: (id) => index.get(id),
       refresh,
     };
-    // version: re-read custom exercises after a change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, deviceId, refresh, version]);
+  }, [db, deviceId, refresh, customs]);
 
   return <DeviceContext.Provider value={value}>{children}</DeviceContext.Provider>;
 }

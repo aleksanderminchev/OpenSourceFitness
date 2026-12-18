@@ -5,6 +5,7 @@ import type { SqlDb } from './sql';
 
 export function openTestDb(): SqlDb {
   const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
   return {
     exec: (sql) => db.exec(sql),
     run: (sql, params = []) => {

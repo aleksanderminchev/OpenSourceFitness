@@ -42,7 +42,7 @@ export interface LoggedSet {
   id: string;
   kind: SetKind;
   /** For drops and mini-sets: the top set they belong to. */
-  parentSetId?: string;
+  parentSetId?: string | null;
   weightKg: number | null;
   reps: number | null;
   isWarmup?: boolean;

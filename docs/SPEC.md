@@ -1,6 +1,6 @@
 # FitnessTracker: spec and plan
 
-Written 16 December 2026, updated 17 December 2026 (timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
+Written 16 December 2026, updated 18 December 2026 (− Set; one rest length in the exercise menu; Finish at the end of the workout; editing past workouts; no break timer on the Workout tab; timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
 
 ## 1. Goal
 
@@ -89,7 +89,7 @@ Know these before starting:
 8. **Supersets:** link exercises in a workout and do them in rounds (4.2).
 9. **Averages and a suggested starting weight** when you start an exercise, even one you have never done (4.3).
 10. **Repeat a past workout** as the starting point for a new one.
-11. **History as a calendar:** a month view of the days you trained; open, edit, delete (4.4).
+11. **History as a calendar:** a month view of the days you trained; open, edit (every number, exercises, date and time), delete (4.4).
 12. **Saved workouts:** your workout types (Push A, Pull A, Legs…) with their exercises, order, supersets and set kinds, started in one tap (4.7).
 13. **Drop sets, rest-pause sets and a past-failure counter** (4.8).
 14. **Move and minimise:** drag exercises and saved workouts into a new order; shrink the active workout to a bar and use the rest of the app (4.9).
@@ -112,16 +112,16 @@ Progress charts and personal records, CSV export, body weight, Apple Health (nee
 - Shows as a **compact one-row bar** along the bottom of the active workout: the countdown, a thin draining line, small **−15**, **+15**, **Skip** buttons (44 pt, Apple's minimum). Tap the countdown for a full view with large digits and what is next; tap again to shrink. The app remembers which you prefer. The buttons change only the rest that is running.
 - **Different rest after each set.** Between every two set rows sits a small rest chip, and each gap can have its own length: for example 1:00 after a warm-up, 2:00 after set 1, 3:00 after a heavy last set. Tap a chip to change just that gap. Finished gaps show the rest you actually took.
 - How long a gap is, first match wins: the value you set on that gap; the same gap last time you did this exercise (or in the saved workout); for a warm-up, your warm-up rest (60 s to start with); the exercise's rest; your default (90 s to start with).
-- **Set all gaps** in the exercise's menu changes every gap of that exercise at once. The next workout starts from the same pattern.
+- **Rest 2:00 after every set** in the exercise's menu sets every gap of that exercise to 2:00 at once; other lengths are set per gap with its chip. The next workout starts from the same pattern.
 - When it ends: a vibration and a sound if the app is open, a notification if the phone is locked or the app is in the background.
 - It counts to a fixed end time, so locking the phone or switching apps does not upset it.
 
 **Break timer**
 
-- A **Timer** button on the active workout and on the Workout tab, so it works without a workout too.
+- A **Timer** button (⏱) in the active workout's header. The Workout tab has none: a break is taken during a workout.
 - Count down (1, 2, 3 or 5 minutes, or any time you type), or count up like a stopwatch.
 - Separate from the rest timer; both can run at once. Not saved.
-- **Minimise** (or swipe the sheet down while it runs) shrinks it to a small floating pill with a ring and the time, bottom right above the tab bar, so you can keep logging. Drag it to any corner; tap it to open the sheet again. On the Workout tab without a workout it shows as a card with **Pause** and **Open**. When a countdown ends the pill turns yellow and says *Break over*, with the same alert as the rest timer.
+- **Minimise** (or swipe the sheet down while it runs) shrinks it to a small floating pill with a ring and the time, bottom right above the tab bar, so you can keep logging. Drag it to any corner; tap it to open the sheet again. When a countdown ends the pill turns yellow and says *Break over*, with the same alert as the rest timer.
 
 **Rest you actually took** is worked out from the time each set was logged. It shows on the workout detail and needs no extra storage.
 
@@ -184,12 +184,35 @@ Worked example: Bench Press best set 100 kg × 8 gives e1RM 126.7. Machine Bench
 
 - The History tab opens on this month as a calendar. Weeks start on Monday (a setting).
 - A day you trained has a dot; two or three workouts show two or three dots. Today has a ring.
-- Tap a day: its workouts appear under the calendar with name, duration, number of exercises and total volume. Tap one to open, edit, delete or repeat it.
+- Tap a day: its workouts appear under the calendar with name, duration, number of exercises and total volume. Tap one to open its detail, which has **Edit**, **Repeat**, **Save as workout** and **Delete**.
 - Arrows or a swipe change month; **Today** jumps back.
 - Above the grid, the month in numbers: workouts, sets and time trained.
 - A **List** switch shows the plain newest-first list instead.
 - Days follow the phone's time zone, using each workout's start time.
 - Built as a small component of our own rather than a library: a month grid is little code.
+
+**Editing a past workout**
+
+- **Edit** on a workout's detail, and on the summary right after Finish, opens it in the same exercise cards as the active workout. The header reads "Editing · Tue 15 Dec" with **Cancel** and **Save**.
+- Nothing runs while you edit: no rest timer, no break timer, no alerts.
+- Changes stay on the screen until **Save**. **Cancel** asks first when something changed. (The active workout is different: it saves after every change.)
+- Every set in a past workout counts as done, so the tick is hidden and **+ Set** adds a done set.
+
+| Part | What you can change |
+|---|---|
+| Workout | Name, date, start time, duration, notes |
+| Exercises | Add, remove, **Swap** (its sets move to the new exercise, and the replaced one is recorded as in 4.11), Move up / Move down, superset with the next one, unlink |
+| Sets | kg and reps (typed in your unit, stored in kg), **+ Set**, **− Set**, *Delete set* in a set's sheet, W / F / normal, **+ Drop**, **+ Mini-set**, partial reps under an F set |
+| Whole workout | **Delete** (asks first, then an Undo toast), **Repeat**, **Save as workout** |
+
+Rules:
+
+- The date and start time cannot be in the future, and the duration is 1 minute to 24 hours. A new date moves the workout to that day in the calendar.
+- When the date or start time changes, every set's logged time moves by the same amount, so the rest taken between sets stays as it was. Rest chips show the rest taken and cannot be edited.
+- From the moment you save, last time, averages, suggested weights and the past-failure counter use the edited numbers.
+- An edit never changes a saved workout or a program. To keep the edited version as a plan, use **Save as workout**. A program day stays done.
+- The detail shows "Edited 18 Dec" after an edit.
+- Only finished workouts are edited here. The running workout is changed in the active workout itself.
 
 ### 4.5 How to do it: video and "feel it"
 
@@ -278,7 +301,7 @@ The Workout tab opens on your saved workout types, so a normal gym day is one ta
 - A superset moves as one. Drop a card onto a superset's bracket to join it; drag it out to leave.
 - Saved workouts (4.7) and the exercises inside a saved workout move the same way.
 - Each card's menu also has **Move up** and **Move down**, for VoiceOver and for one hand.
-- A move is undone with the Undo toast, never confirmed first. Set rows do not drag (they swipe to delete).
+- A move is undone with the Undo toast, never confirmed first. Set rows do not drag. **− Set** under the card removes the last set, with its drops and mini-sets (it asks first when that set is logged); any other set is deleted from its sheet (tap the set, then *Delete set*), and later by swiping it.
 
 **Minimising the active workout**
 - ▾ on the workout header, or swiping it down, shrinks the workout to a bar docked above the tab bar on every tab. You can look through History or Exercises while it runs.
@@ -572,11 +595,12 @@ Tabs:  Workout             History              Exercises
       Saved workouts       (or List)             + filters
       Start empty             |                     |
       Repeat last             |                  Exercise detail
-      Break timer             |
          |                 Day's workouts        (instructions, video,
       Active workout          |                   feel it, alternatives,
        - rest timer bar    Workout detail         past sets, averages)
        - break timer       (with rest taken)        |
+                           Edit, Repeat, Save as
+                           workout, Delete
        - supersets                               New custom exercise
        - drop / rest-pause sets, past failure
        - ⓘ how to, Swap (4.11), move (drag)
@@ -649,6 +673,14 @@ Session stats are worked out on the device when a workout finishes, so averages 
 | `routine_exercises`: `rest_after_s smallint[]` | A saved workout's rest pattern, one value per gap |
 | `exercise_session_stats` | Changed to leave drops and mini-sets out of working sets, averages and e1RM, keep them in volume, and add a past-failure total |
 
+**Planned for M5** (editing past workouts, 4.4; a new migration with its tests written first):
+
+| Change | Holds |
+|---|---|
+| `workouts`, `workout_exercises`, `sets`: `updated_at` | When the row last changed, so a restore keeps the newer copy |
+| `workouts`: `edited_at` | The last edit after finishing, for "Edited 18 Dec" |
+| `workouts`: `deleted_at` | A deleted workout is kept as a marker without its sets, so restoring an older backup does not bring it back |
+
 **Planned for M6** (programs and import, a new migration with its tests written first):
 
 | Change | Holds |
@@ -691,7 +723,7 @@ These types were worked out by rule from the source data, not checked one by one
 
 - The active workout is saved to the device database after every change, so closing the app or a crash loses nothing.
 - **Backup** writes everything (workouts, saved workouts, programs, custom exercises, notes, settings and the device ID) to one compressed file, shared to Files, iCloud Drive, Google Drive or email. The app reminds you monthly.
-- **Restore** reads a backup and merges it by id: restoring twice adds nothing, and a backup from another device is added alongside.
+- **Restore** reads a backup and merges it by id: restoring twice adds nothing, and a backup from another device is added alongside. From M5, when both hold the same workout, the copy changed last wins, and a deleted workout stays deleted.
 - The phone creates all ids, so merging can never duplicate a record.
 - The device database has its own numbered migrations (SQLite's `user_version`), run once each on start.
 
@@ -732,11 +764,14 @@ Written **before** the code they check. Each milestone starts by adding its test
 
 | Command | Runs | When |
 |---|---|---|
+| `npm run lint` | ESLint with TypeScript best-practice rules, no warnings allowed | After every change, before the tests (CLAUDE.md, implementation journey) |
 | `npm test` | Unit and component tests | Constantly; before every commit |
 | `npm run eval` | Evals that need no network, with a score table | Before every commit that touches the logic or the content |
 | `npm run eval:links` | The video link check (needs network) | Monthly, and after adding links |
+| `npm run e2e:web` | A real workout in the web build, driven in Chrome (needs Chrome; after `npm run build:web`) | After changing screens or storage |
+| `npm run publish:phone -- "message"` | Type check, lint, tests and evals (only parts not built yet may fail), web build and browser test, then `eas update` to the `main` branch for Expo Go | To put the current code on the phone |
 | `supabase test db` | Database tests on the local stack | After every migration |
-| `npm run check` | All of the above except the link check | Before every `eas update` |
+| `npm run check` | Type check, lint, tests, evals, database tests (all but the link check) | Before every commit and every `eas update` |
 
 ### Tests
 
@@ -750,6 +785,7 @@ Written **before** the code they check. Each milestone starts by adding its test
 | Moving and minimising (4.9) | Moving a superset moves all of it; joining and leaving a superset by moving; Move up / Move down at the ends; Undo restores the order; minimising keeps timers running; the bar shows the rest over the break and hides the break pill; a second workout cannot start |
 | Rest timer (4.1) | Which rest length applies to each gap (that gap, the same gap last time or in the saved workout, warm-up rest, the exercise's rest, default); Set all gaps; the rest taken per gap; the end time survives the app being paused; ±15 s and Skip; the notification is cancelled on Skip; compact by default, and the compact or full choice is remembered |
 | Calendar (4.4) | Month grid for a month starting on any weekday, with Monday or Sunday first; a workout started at 23:50 lands on its own day; the summer time change; months with no workouts |
+| Editing past workouts (4.4) | Cancel leaves the workout exactly as it was; Save keeps every change; a new date or start time moves every set's time by the same amount, so rest taken is unchanged; a future date and a duration over 24 hours are refused; last time and averages use the edited numbers; a saved workout and a program are untouched; restoring an older backup keeps the newer edit and does not bring back a deleted workout |
 | Video links (4.5) | Search link encoding (names with "/", "&", "'"); a pinned video beats a chosen one, which beats search |
 | Device database and backup | Migrations run in order, once; the device ID is made once and kept; a backup restores exactly; restoring twice adds nothing; a backup from another device merges by id; an interrupted restore changes nothing; last time ignores unfinished workouts |
 | Design system (9) | Every text and background pair meets its contrast ratio in both themes; done and danger differ in hue family in the colour-blind theme; no colour codes outside the tokens file; every component renders and has an accessibility label; with Reduce Motion every duration is 0 |
@@ -831,7 +867,8 @@ Built **before** any real screen, so every screen is made from the same parts.
 | Sheet, toast with Undo, empty state | Everywhere |
 | Loading | Spinner, loading button, skeleton rows, status line; nothing for waits under 300 ms |
 | Break timer, minimised | The floating pill and the card from 4.1 |
-| Workout | The active workout's header (time, sets, volume as one small text line; Finish) and a past workout's summary card (History, after finishing, Repeat) |
+| Workout | The active workout's header (time, sets, volume as one small text line; Finish) and a past workout's summary card (History, after finishing, Edit, Repeat) |
+| Workout, editing *(to design)* | A past workout in the active workout's cards: header "Editing · date" with Cancel and Save, date, time and duration fields, no tick and no timers (4.4) |
 | Motion | Not a part but the rules and a live demo of every transition, moving and minimising included |
 | Active workout | The whole screen: header with ▾ minimise, exercise cards with ≡ handles, a card being moved, the compact rest timer bar |
 | Active workout, minimised | One plain bar docked above the tab bar: name, elapsed time, the one running timer |
@@ -859,7 +896,8 @@ Each one ends with something you can check on the phone or on the PC.
   *Done when a full workout started from a saved workout, with a drop set and a rest-pause set, logged in flight mode, survives force-closing the app and restarting the phone, restores exactly from a backup file, and the rest timer alerts you with the phone locked (in Expo Go).*
 - [ ] **M4: averages and suggestions.** Session summaries on the phone, averages on each exercise, suggested starting weight with its source.
   *Done when the suggested-weight eval passes and an exercise you have never done shows a suggestion you judge sensible at the gym.*
-- [ ] **M5: history calendar.** Month calendar, day list, detail with rest taken, edit, delete, repeat.
+- [ ] **M5: history calendar.** Month calendar, day list, detail with rest taken, edit (4.4), delete, repeat, save as workout.
+  *Done when you edit last week's workout on the phone (a weight, a set removed, the date moved), Cancel changes nothing, Save shows it on the new day with the same rest taken, and a restore from an older backup keeps the edit.*
 - [ ] **M6: programs and import.** Programs (4.12), then the importer (4.13): the streaming CSV and XLSX readers with their tests first, then layout reading, column and name matching, the preview, Google Sheets links.
   *Done when the import eval passes, the streaming tests pass on 50 MB files, and your own 12-week sheet imports on the phone with only the names it asks about to fix.*
 - [ ] **M7: use it for two weeks.** Fix what annoys you, add real cases to the suggested-weight eval, review feel-it text.
@@ -889,9 +927,25 @@ Each one ends with something you can check on the phone or on the PC.
 | The web app on iPhone is weaker than an app (no code while locked, no vibration, storage) | Screen kept awake, sound for the rest alert, backup reminders; tested in M1 before the rest is built |
 | `expo-sqlite` on the web is still alpha | Same storage interface with an IndexedDB fallback, chosen in M1 |
 | Running an open-source project takes time (issues, releases) | Releases are automated; no public server to run; contributions welcome but optional |
+| Restoring an older backup undoes an edit or brings back a deleted workout | From M5 each row keeps when it last changed and deletions leave a marker; the newer copy wins; tested |
 | A spreadsheet's "6-8" was already turned into a date before upload | Read back from the cell's format; if the format is lost too, the preview flags dates in number columns for you to fix |
 
 ## 12. What has been tested
+
+**M3, 17–18 December 2026: logging a workout, built on the PC.**
+
+- **Logic** (tests from M0, all passing): units and the swap, drop weights, rest-pause pause, past failure, exercise stats, rest per gap, timers with fixed end times, supersets (labels, rounds, link, unlink), moving cards and supersets, saved workouts (start, changes, update, archive), substitution (offers, this workout, from now on, choice slots), backup files (gzip) and merging.
+- **Device database, migration 2:** workouts, their exercises and sets, saved workouts. Saved after every change; last time comes only from finished workouts; past swaps feed the substitute sheet; settings; backup export and restore that adds only new rows, all or nothing (27 database tests).
+- **Screens:** Workout tab (saved workouts with Start and Edit, start empty, the running workout, Settings; no break timer there, 18 December 2026); the active workout (set columns, Previous, tap a set to plan it, the tick logs it, hold the number for W / F / normal, rest chips per gap, + Set / − Set / + Drop / + Mini-set, +1 rep under F sets, the past-failure chip, the exercise menu with Swap, superset with next / unlink, move up / down, rest 2:00 after every set, remove; Finish in the header and again at the end of the list, where Expo Go's own tools button cannot cover it, asks to update the saved workout); the substitute sheet (this workout or from now on); the compact rest bar (−15, +15, Skip); the minimised bar above the tabs with the one running timer; the saved-workout editor; Settings (backup and restore, units with weight and distance separately, steps, rest, superset pause, auto-start, drop step, rest-pause pause, colour-blind theme); History as a plain list until M5.
+- **Rest alert:** a local notification at the end time on the phone (`expo-notifications`; local notifications work in Expo Go), a haptic when it ends with the app open.
+- **Lint and types:** ESLint with TypeScript best-practice rules, no warnings; stricter compiler options (CLAUDE.md).
+- **In a browser** (`npm run e2e:web`, Chrome driving the real web build): start an empty workout, add bench press, plan 100 kg × 8, log it, the rest timer starts at 1:30, finish, reload the page, the workout is in History. Passed three times in a row. It found two real bugs, both fixed: the web database must wait for its SQLite worker before opening, and a reloaded page must wait for the old one to let go of the database file (two open tabs now get a plain message).
+
+**Still to do in M3:**
+
+1. *On your phone, in Expo Go:* a full workout from a saved workout with a drop set and a rest-pause set, in flight mode; force-close the app and restart the phone; restore it from a backup file; the rest alert with the phone locked.
+2. *Not built yet:* dragging cards (Move up / Move down in the menu do the same), swiping a set row to delete it (− Set and *Delete set* do it), swipe down to minimise (the ▾ button does it), the break timer's floating pill (its time shows in the workout header and in the minimised bar), the full-screen rest view (the compact bar only), the rest-pause pause countdown in the row (the logic exists), the per-exercise unit switch (the logic exists), *Save as workout* on a finished workout, the superset bracket drawing (A1 / A2 labels only), and keeping the screen awake in the web app.
+
 
 **M2 so far, 17 December 2026.**
 
@@ -926,7 +980,7 @@ Each one ends with something you can check on the phone or on the PC.
 2. *Web app route:* put `dist/` on Cloudflare Pages (free; it reads `public/_headers`), open the address in Safari, Share → Add to Home Screen, open it once, then flight mode, close it and reopen. Check `expo-sqlite` there when the device database exists (M2).
 3. *Look:* open **Design system** on the phone and approve it, or say what to change.
 
-**Components still to build** as their screens need them: superset bracket and sheet (M3), break timer sheet and mini (M3), active workout and minimised bar (M3), saved workouts list (M3), drop and rest-pause sets and the past-failure counter (M3), substitute sheet (M3), units switch (M3), feel-it block and video button (M2), month calendar (M5), workout summary (M5).
+**Components still to build** as their screens need them: superset bracket and sheet (M3), break timer sheet and mini (M3), active workout and minimised bar (M3), saved workouts list (M3), drop and rest-pause sets and the past-failure counter (M3), substitute sheet (M3), units switch (M3), feel-it block and video button (M2), month calendar (M5), workout summary (M5), editing a past workout (M5).
 
 
 **M0, 17 December 2026.** The app was created from the SDK 58 template; Jest (`jest-expo`), the eval runner (`tsx`) and the commands in section 8 are set up. `npm run check` runs every step and prints a summary:

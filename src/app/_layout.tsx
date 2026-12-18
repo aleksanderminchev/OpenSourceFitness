@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { DeviceProvider } from '@/db/DeviceProvider';
+import { DeviceProvider, useDevice } from '@/db/DeviceProvider';
+import { getSettings } from '@/db/workouts';
+import { WorkoutProvider } from '@/workout/WorkoutProvider';
 import { ThemeProvider, useTheme } from '@/design/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -27,6 +29,9 @@ function Root() {
         <Stack.Screen name="design" options={{ ...header, title: 'Design system' }} />
         <Stack.Screen name="exercise/[id]" options={{ ...header, title: '' }} />
         <Stack.Screen name="exercise/edit" options={{ ...header, title: 'Custom exercise', presentation: 'modal' }} />
+        <Stack.Screen name="workout" options={{ headerShown: false }} />
+        <Stack.Screen name="routine/edit" options={{ ...header, title: 'Saved workout' }} />
+        <Stack.Screen name="settings" options={{ ...header, title: 'Settings' }} />
       </Stack>
     </>
   );
@@ -36,8 +41,18 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <DeviceProvider>
-        <Root />
+        <SavedTheme>
+          <WorkoutProvider>
+            <Root />
+          </WorkoutProvider>
+        </SavedTheme>
       </DeviceProvider>
     </ThemeProvider>
   );
+}
+
+/** Your saved theme (Settings), applied from the first frame. */
+function SavedTheme({ children }: { children: ReactNode }) {
+  const { db } = useDevice();
+  return <ThemeProvider initial={getSettings(db).theme}>{children}</ThemeProvider>;
 }

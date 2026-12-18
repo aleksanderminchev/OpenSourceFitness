@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 
 const steps = [
   { name: 'Type check', cmd: 'npm', args: ['run', '--silent', 'typecheck'] },
+  { name: 'Lint', cmd: 'npm', args: ['run', '--silent', 'lint'] },
   { name: 'Tests', cmd: 'npm', args: ['test', '--silent'] },
   { name: 'Evals', cmd: 'npm', args: ['run', '--silent', 'eval'] },
   { name: 'Database tests', cmd: 'supabase', args: ['test', 'db'], needs: 'the Supabase CLI and Docker Desktop running' },

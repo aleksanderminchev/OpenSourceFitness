@@ -1,5 +1,5 @@
 // Small parts: Card, Tag, Spinner, Skeleton, EmptyState, Toast (design system: Feedback, Tag, Loading).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
@@ -43,7 +43,7 @@ export function Spinner({ large = false, label = 'Loading' }: { large?: boolean;
 /** A placeholder row while a list loads; pulses unless Reduce Motion is on. */
 export function Skeleton({ height = touch.row }: { height?: number }) {
   const { c, reduceMotion } = useTheme();
-  const o = useRef(new Animated.Value(1)).current;
+  const [o] = useState(() => new Animated.Value(1));
   useEffect(() => {
     if (reduceMotion) return;
     const loop = Animated.loop(Animated.sequence([

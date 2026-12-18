@@ -22,8 +22,10 @@ describe('design tokens (SPEC 9)', () => {
   for (const theme of themes) {
     describe(theme, () => {
       it('text colours reach 4.5 : 1 on every ground', () => {
-        for (const fg of textColours) for (const bg of grounds) {
-          expect({ pair: `${fg} on ${bg}`, ok: contrastRatio(colour(fg, theme), colour(bg, theme)) >= 4.5 }).toEqual({ pair: `${fg} on ${bg}`, ok: true });
+        for (const fg of textColours) {
+          for (const bg of grounds) {
+            expect({ pair: `${fg} on ${bg}`, ok: contrastRatio(colour(fg, theme), colour(bg, theme)) >= 4.5 }).toEqual({ pair: `${fg} on ${bg}`, ok: true });
+          }
         }
       });
 

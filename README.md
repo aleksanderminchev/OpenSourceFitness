@@ -73,10 +73,13 @@ supabase stop       # stop it (data is kept)
 ```powershell
 npm install          # once
 npm start            # the app in Expo Go (scan the QR code)
+npm run lint         # ESLint (TypeScript best practice), no warnings allowed
 npm test             # tests
 npm run eval         # evals, with a score table
-npm run check        # type check, tests, evals and database tests, with a summary
+npm run check        # type check, lint, tests, evals and database tests, with a summary
 npm run build:web    # the web app (iPhone Home Screen) into dist/, works offline
+npm run e2e:web      # a real workout in that build, driven in Chrome
+npm run publish:phone  # all the checks, then publish to Expo Go (eas update)
 npm run tokens       # regenerate src/design/tokens.ts after refreshing tokens.json
 ```
 
