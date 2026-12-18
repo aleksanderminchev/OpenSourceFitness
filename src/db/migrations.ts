@@ -111,6 +111,11 @@ export const migrations: string[] = [
     substitutes    text not null default '[]'
   );
   `,
+
+  // 3 (M3): one exercise shown in the other unit (SPEC 4.16); null is the app's unit
+  `
+  alter table exercise_notes add column weight_unit text check (weight_unit in ('kg', 'lb'));
+  `,
 ];
 
 export function schemaVersion(db: SqlDb): number {

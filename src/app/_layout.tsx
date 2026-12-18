@@ -3,16 +3,22 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DeviceProvider, useDevice } from '@/db/DeviceProvider';
 import { getSettings } from '@/db/workouts';
-import { WorkoutProvider } from '@/workout/WorkoutProvider';
+import { BreakPill } from '@/workout/ui/BreakPill';
+import { WorkoutProvider, useWorkout } from '@/workout/WorkoutProvider';
 import { ThemeProvider, useTheme } from '@/design/theme';
+import { space, touch } from '@/design/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
   const { c } = useTheme();
+  const { workout } = useWorkout();
+  const insets = useSafeAreaInsets();
   const header = { headerShown: true, headerStyle: { backgroundColor: c.surface }, headerTintColor: c.text, headerShadowVisible: false };
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -33,21 +39,25 @@ function Root() {
         <Stack.Screen name="routine/edit" options={{ ...header, title: 'Saved workout' }} />
         <Stack.Screen name="settings" options={{ ...header, title: 'Settings' }} />
       </Stack>
+      {/* With no workout running the pill floats above the tab bar; during one, the workout screen shows it. */}
+      {workout ? null : <BreakPill bottom={touch.row + insets.bottom + space['3']} />}
     </>
   );
 }
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <DeviceProvider>
-        <SavedTheme>
-          <WorkoutProvider>
-            <Root />
-          </WorkoutProvider>
-        </SavedTheme>
-      </DeviceProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider>
+        <DeviceProvider>
+          <SavedTheme>
+            <WorkoutProvider>
+              <Root />
+            </WorkoutProvider>
+          </SavedTheme>
+        </DeviceProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 

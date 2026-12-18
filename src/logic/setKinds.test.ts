@@ -1,5 +1,6 @@
-import { dropWeights, exerciseStats, pastFailure, pauseRemainingS, restAfter } from './setKinds';
+import { dropWeights, exerciseStats, pastFailure, pauseRemainingS, pausing, restAfter } from './setKinds';
 import type { LoggedSet } from './types';
+import type { PlannedSet } from './workout';
 
 // A lateral raise: top set to failure, two drops, plus 3 partials on the top set.
 const dropSet: LoggedSet[] = [
@@ -28,6 +29,29 @@ describe('rest-pause sets (SPEC 4.8)', () => {
   it('the pause counts down from 15 s', () => {
     expect(pauseRemainingS(t0, 15, t0 + 6_000)).toBe(9);
     expect(pauseRemainingS(t0, 15, t0 + 20_000)).toBe(0);
+  });
+  it('never shows more than the pause, even when the clock lags the logged time', () => {
+    expect(pauseRemainingS(t0, 15, t0 - 400)).toBe(15);
+  });
+  it('the pause runs after a logged set whose next row is its unlogged mini-set', () => {
+    const rp: PlannedSet[] = [
+      { id: 't', kind: 'normal', weightKg: 40, reps: 12, toFailure: true, logged: true, loggedAt: '2026-12-17T18:00:00Z' },
+      { id: 'm1', kind: 'rest_pause', parentSetId: 't', weightKg: 40, reps: null },
+      { id: 'm2', kind: 'rest_pause', parentSetId: 't', weightKg: 40, reps: null },
+      { id: 'n', kind: 'normal', weightKg: 40, reps: 12 },
+    ];
+    expect(pausing(rp)).toEqual({ afterSetId: 't', startedAt: t0 });
+    rp[1] = { ...rp[1], logged: true, loggedAt: '2026-12-17T18:00:30Z' };
+    expect(pausing(rp)).toEqual({ afterSetId: 'm1', startedAt: t0 + 30_000 });
+    rp[2] = { ...rp[2], logged: true, loggedAt: '2026-12-17T18:01:00Z' };
+    expect(pausing(rp)).toBeNull();
+  });
+  it('no pause before a drop, or before a mini-set of another set', () => {
+    expect(pausing([
+      { id: 't', kind: 'normal', weightKg: 14, reps: 10, logged: true, loggedAt: '2026-12-17T18:00:00Z' },
+      { id: 'd1', kind: 'drop', parentSetId: 't', weightKg: 10, reps: 8 },
+    ])).toBeNull();
+    expect(pausing([{ id: 't', kind: 'normal', weightKg: 40, reps: 12 }, { id: 'm1', kind: 'rest_pause', parentSetId: 't', weightKg: 40, reps: null }])).toBeNull();
   });
   it('no rest timer between mini-sets, one after the last', () => {
     const rp: LoggedSet[] = [

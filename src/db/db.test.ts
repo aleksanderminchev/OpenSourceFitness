@@ -1,6 +1,6 @@
 import { deviceId } from './backup';
 import { migrate, migrations, schemaVersion } from './migrations';
-import { addCustomExercise, getNote, listCustomExercises, saveNote, setArchived, settingsStore, updateCustomExercise } from './store';
+import { addCustomExercise, getExerciseUnit, getNote, listCustomExercises, saveNote, setArchived, setExerciseUnit, settingsStore, updateCustomExercise } from './store';
 import { openTestDb } from './testDb';
 
 function fresh() {
@@ -86,3 +86,30 @@ describe('your notes per exercise (SPEC 4.5)', () => {
     expect(getNote(fresh(), 'Leg_Press')).toEqual({ pinnedVideoUrl: null, note: null });
   });
 });
+
+describe('one exercise in the other unit (SPEC 4.16)', () => {
+  it('is kept per exercise; none means the app\'s unit', () => {
+    const db = fresh();
+    expect(getExerciseUnit(db, 'Dumbbell_Bench_Press')).toBeNull();
+    setExerciseUnit(db, 'Dumbbell_Bench_Press', 'lb', ids('x'));
+    expect(getExerciseUnit(db, 'Dumbbell_Bench_Press')).toBe('lb');
+    expect(getExerciseUnit(db, 'Leg_Press')).toBeNull();
+    setExerciseUnit(db, 'Dumbbell_Bench_Press', null, ids('x'));
+    expect(getExerciseUnit(db, 'Dumbbell_Bench_Press')).toBeNull();
+  });
+
+  it('and your note on the same exercise leave each other alone', () => {
+    const db = fresh();
+    saveNote(db, 'Dumbbell_Bench_Press', { pinnedVideoUrl: null, note: 'Flat bench by the window' }, ids('x'));
+    setExerciseUnit(db, 'Dumbbell_Bench_Press', 'lb', ids('x'));
+    saveNote(db, 'Dumbbell_Bench_Press', { pinnedVideoUrl: null, note: 'Any flat bench' }, ids('x'));
+    expect(getExerciseUnit(db, 'Dumbbell_Bench_Press')).toBe('lb');
+    expect(getNote(db, 'Dumbbell_Bench_Press').note).toBe('Any flat bench');
+  });
+
+  it('only kg or lb is stored', () => {
+    const db = fresh();
+    expect(() => db.run("insert into exercise_notes (exercise_id, device_id, weight_unit, updated_at) values ('Leg_Press', 'dev-a', 'stone', 'now')")).toThrow();
+  });
+});
+

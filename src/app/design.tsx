@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import {
+  BreakTimerMini,
   Button,
   Card,
   Chip,
@@ -12,14 +13,18 @@ import {
   Mark,
   NumberField,
   OptionList,
+  PullDown,
   RestGap,
   RestTimerBar,
+  RestTimerFull,
   SearchField,
   SetColumns,
   SetRow,
   Sheet,
   Skeleton,
   Spinner,
+  SupersetRail,
+  SwipeRow,
   T,
   Tag,
   Toast,
@@ -118,6 +123,35 @@ export default function DesignShowcase() {
       <Section title="Rest timer bar">
         <RestTimerBar remaining="1:24" fraction={0.7} />
         <RestTimerBar remaining="0:08" fraction={0.08} ending />
+        <RestTimerFull remaining="1:24" total="2:00" fraction={0.7} context="Barbell Bench Press · next set 2" />
+      </Section>
+
+      <Section title="Break timer, minimised">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['3'] }}>
+          <BreakTimerMini time="2:41" fraction={0.9} />
+          <BreakTimerMini time="4:05" fraction={null} />
+          <BreakTimerMini time="0:00" fraction={0} over />
+        </View>
+      </Section>
+
+      <Section title="Gestures">
+        <SwipeRow label="Set 2" onDelete={() => {}}>
+          <SetRow mark="2" previous="100 × 8" weight="100" reps="8" />
+        </SwipeRow>
+        <PullDown onPull={() => {}}>
+          <Card accessibilityLabel="Pull this card down"><T variant="small" color="textMuted">Pull down, as on the workout header, to minimise</T></Card>
+        </PullDown>
+      </Section>
+
+      <Section title="Superset">
+        <SupersetRail letter="A" group={0}>
+          <Card accessibilityLabel="A1 Barbell Bench Press"><T variant="bodyStrong">A1 Barbell Bench Press</T></Card>
+          <Card accessibilityLabel="A2 Bent Over Barbell Row"><T variant="bodyStrong">A2 Bent Over Barbell Row</T></Card>
+        </SupersetRail>
+        <SupersetRail letter="B" group={1}>
+          <Card accessibilityLabel="B1 Dumbbell Bicep Curl"><T variant="bodyStrong">B1 Dumbbell Bicep Curl</T></Card>
+          <Card accessibilityLabel="B2 Triceps Pushdown"><T variant="bodyStrong">B2 Triceps Pushdown</T></Card>
+        </SupersetRail>
       </Section>
 
       <Section title="Suggestion tags">

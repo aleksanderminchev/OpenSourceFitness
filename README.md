@@ -44,6 +44,7 @@ supabase/migrations/
   ..._exercise_catalogue.sql  the 887 exercises
   ..._timers_supersets_stats.sql  rest times, supersets, settings, session stats
   ..._exercise_categories.sql     body part, movement pattern, resistance; catalogue fixes
+  ..._exercise_notes.sql          your notes per exercise and its own unit (kg or lb)
 supabase/tests/           database checks (supabase test db)
 ```
 

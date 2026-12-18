@@ -1,6 +1,7 @@
 // Drop sets, rest-pause sets and the past-failure counter (SPEC 4.8).
 import { e1rm } from './estimate';
 import type { LoggedSet } from './types';
+import type { PlannedSet } from './workout';
 
 /** Suggested drop weights: each one `percent` below the previous, rounded down to the step. */
 export function dropWeights(topKg: number, percent: number, stepKg: number, count: number): number[] {
@@ -22,7 +23,21 @@ export function restAfter(sets: LoggedSet[], index: number): boolean {
 }
 
 export function pauseRemainingS(startedAt: number, pauseS: number, now: number): number {
-  return Math.max(0, Math.ceil(pauseS - (now - startedAt) / 1000));
+  return Math.min(pauseS, Math.max(0, Math.ceil(pauseS - (now - startedAt) / 1000)));
+}
+
+/**
+ * The rest-pause pause that is running (SPEC 4.8): after a logged set whose next row is its own unlogged mini-set.
+ * Counted from that set's logged time, so it survives the app being closed.
+ */
+export function pausing(sets: PlannedSet[]): { afterSetId: string; startedAt: number } | null {
+  for (let i = 0; i < sets.length - 1; i++) {
+    const s = sets[i];
+    const next = sets[i + 1];
+    if (!s.logged || !s.loggedAt || next.logged || next.kind !== 'rest_pause') continue;
+    if (next.parentSetId === (s.parentSetId ?? s.id)) return { afterSetId: s.id, startedAt: Date.parse(s.loggedAt) };
+  }
+  return null;
 }
 
 export interface PastFailure {

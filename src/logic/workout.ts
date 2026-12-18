@@ -90,6 +90,12 @@ export function roundOrder(workout: Workout): RoundStep[] {
   return steps;
 }
 
+/** The first set not yet logged, going round supersets: what the ring and the full rest view point at. */
+export function nextUp(workout: Workout): { workoutExerciseId: string; setIndex: number } | null {
+  const step = roundOrder(workout).find((st) => !workout.exercises.find((e) => e.id === st.workoutExerciseId)?.sets[st.setIndex]?.logged);
+  return step ? { workoutExerciseId: step.workoutExerciseId, setIndex: step.setIndex } : null;
+}
+
 /** Link exercises into a superset; they move next to the first of them. */
 export function linkSuperset(workout: Workout, workoutExerciseIds: string[]): Workout {
   const group = Math.max(0, ...workout.exercises.map((e) => e.supersetGroup ?? 0)) + 1;
@@ -231,6 +237,30 @@ export function updateRoutineFrom(routine: Routine, workout: Workout): Routine {
         setKind: old?.setKind ?? 'normal',
         restAfterS: old?.restAfterS,
         substitutes: old?.substitutes,
+      };
+    }),
+  };
+}
+
+/** Save as workout (SPEC 4.7): a new saved workout from a finished or active one. Warm-ups are left out of the target sets. */
+export function routineFromWorkout(workout: Workout, ids: { id: string; name: string }): Routine {
+  return {
+    id: ids.id,
+    name: ids.name,
+    exercises: workout.exercises.map((e) => {
+      const top = e.sets.filter((s) => s.kind === 'normal' && !s.isWarmup);
+      const reps = top.flatMap((s) => (s.reps != null ? [s.reps] : []));
+      const gaps = top.map((s) => s.restAfterS ?? e.restS ?? null);
+      const kind = e.sets.find((s) => s.kind !== 'normal')?.kind ?? 'normal';
+      return {
+        exerciseId: e.exerciseId,
+        supersetGroup: e.supersetGroup,
+        restS: e.restS,
+        targetSets: Math.max(1, top.length),
+        repMin: reps.length ? Math.min(...reps) : 8,
+        repMax: reps.length ? Math.max(...reps) : 12,
+        setKind: kind,
+        restAfterS: top.some((s) => s.restAfterS != null) ? gaps.map((g) => g ?? 90) : undefined,
       };
     }),
   };

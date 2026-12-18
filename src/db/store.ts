@@ -3,6 +3,8 @@ import { bodyPartOf, resistanceOf } from '@/logic/categories';
 import type { Exercise, TrackingType } from '@/logic/types';
 
 import type { KeyValue } from './backup';
+import type { WeightUnit } from '@/logic/units';
+
 import type { SqlDb } from './sql';
 
 export function settingsStore(db: SqlDb): KeyValue {
@@ -128,5 +130,19 @@ export function saveNote(db: SqlDb, exerciseId: string, note: ExerciseNote, ids:
     `insert into exercise_notes (exercise_id, device_id, pinned_video_url, note, updated_at) values (?, ?, ?, ?, ?)
      on conflict (exercise_id) do update set pinned_video_url = excluded.pinned_video_url, note = excluded.note, updated_at = excluded.updated_at`,
     [exerciseId, ids.deviceId, note.pinnedVideoUrl?.trim() || null, note.note?.trim() || null, ids.now],
+  );
+}
+
+/** The unit one exercise shows in (SPEC 4.16), or null for the app's unit. */
+export function getExerciseUnit(db: SqlDb, exerciseId: string): WeightUnit | null {
+  const u = db.get<{ weight_unit: string | null }>('select weight_unit from exercise_notes where exercise_id = ?', [exerciseId])?.weight_unit;
+  return u === 'kg' || u === 'lb' ? u : null;
+}
+
+export function setExerciseUnit(db: SqlDb, exerciseId: string, unit: WeightUnit | null, ids: { deviceId: string; now: string }): void {
+  db.run(
+    `insert into exercise_notes (exercise_id, device_id, weight_unit, updated_at) values (?, ?, ?, ?)
+     on conflict (exercise_id) do update set weight_unit = excluded.weight_unit, updated_at = excluded.updated_at`,
+    [exerciseId, ids.deviceId, unit, ids.now],
   );
 }

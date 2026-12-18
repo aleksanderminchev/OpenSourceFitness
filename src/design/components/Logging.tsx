@@ -1,4 +1,5 @@
 // Logging parts: NumberField, set columns, SetRow, RestGap, RestTimerBar (design system: Logging, Timers).
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '../theme';
@@ -31,8 +32,8 @@ export function NumberField({ label, value, unit, onMinus, onPlus }: { label: st
 // Set | Previous | kg | Reps | tick — the same widths in the header and the rows.
 const cols = { n: 32, kg: 64, reps: 48, tick: 48 };
 
-/** The small header naming the set-row columns; the unit is the weight column's name. */
-export function SetColumns({ unit = 'kg' }: { unit?: string }) {
+/** The small header naming the set-row columns; the unit is the weight column's name, and a button when `onUnit` is given (SPEC 4.16). */
+export function SetColumns({ unit = 'kg', onUnit }: { unit?: string; onUnit?: () => void }) {
   const cell = (text: string, width?: number, right = false) => (
     <T variant="small" color="textMuted" style={[{ textTransform: 'uppercase', letterSpacing: 0.5 }, width ? { width } : { flex: 1 }, right && { textAlign: 'right' }]}>{text}</T>
   );
@@ -40,7 +41,11 @@ export function SetColumns({ unit = 'kg' }: { unit?: string }) {
     <View accessibilityLabel={`Columns: set, previous, ${unit}, reps`} style={{ flexDirection: 'row', gap: space['2'], paddingLeft: space['3'] }}>
       {cell('Set', cols.n)}
       {cell('Previous')}
-      {cell(unit, cols.kg, true)}
+      {onUnit ? (
+        <Press accessibilityRole="button" accessibilityLabel={`Weight unit ${unit}, change`} onPress={onUnit} hitSlop={touch.compact / 2}>
+          {cell(`${unit} ▾`, cols.kg, true)}
+        </Press>
+      ) : cell(unit, cols.kg, true)}
       {cell('Reps', cols.reps, true)}
       <View style={{ width: cols.tick }} />
     </View>
@@ -85,11 +90,22 @@ export function SetRow({
   );
 }
 
-/** The rest chip between two set rows: next (rest colour), custom (text colour), or the rest you took. */
-export function RestGap({ label, state = 'planned', onPress }: { label: string; state?: 'planned' | 'next' | 'custom' | 'took'; onPress?: () => void }) {
+/** The rest chip between two set rows: next (rest colour), custom (text colour), or the rest you took; or the rest-pause pause counting down (SPEC 4.8). */
+export function RestGap({ label, state = 'planned', onPress }: { label: string; state?: 'planned' | 'next' | 'custom' | 'took' | 'pause'; onPress?: () => void }) {
   const { c } = useTheme();
-  const colour = state === 'next' ? 'rest' : state === 'custom' ? 'text' : 'textMuted';
+  const colour = state === 'next' || state === 'pause' ? 'rest' : state === 'custom' ? 'text' : 'textMuted';
   const line = <View style={{ flex: 1, height: 1, backgroundColor: c.divider }} />;
+  if (state === 'pause') {
+    return (
+      <View accessibilityLabel={`Pause, ${label} left`} style={{ flexDirection: 'row', alignItems: 'center', gap: space['2'], minHeight: 28 }}>
+        {line}
+        <View style={{ minHeight: 28, paddingHorizontal: space['2'], borderRadius: radius.pill, justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderColor: c.rest }}>
+          <T variant="small" color={colour} style={{ fontVariant: ['tabular-nums'] }}>{`Pause ${label}`}</T>
+        </View>
+        {line}
+      </View>
+    );
+  }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space['2'], minHeight: 28 }}>
       {line}
@@ -137,3 +153,19 @@ export function RestTimerBar({ remaining, fraction, ending = false, onMinus, onP
     </View>
   );
 }
+
+const groupColour = ['supersetA', 'supersetB', 'supersetC'] as const;
+
+/** A superset's cards with a 3 px rail beside them in the group's colour (A, B, C, then repeating); the letter tells groups apart. */
+export function SupersetRail({ letter, group, children }: { letter: string; group: number; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View accessibilityLabel={`Superset ${letter}`} style={{ flexDirection: 'row', gap: space['2'] }}>
+      <View style={{ width: 3, borderRadius: radius.pill, backgroundColor: c[groupColour[group % groupColour.length]] }} />
+      <View style={{ flex: 1, gap: space['4'] }}>{children}</View>
+    </View>
+  );
+}
+
+export const supersetColour = (group: number) => groupColour[group % groupColour.length];
+

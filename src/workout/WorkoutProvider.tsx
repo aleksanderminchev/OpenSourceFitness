@@ -1,16 +1,20 @@
 // The active workout, settings and timers (SPEC 4.1–4.9, 4.16). Every change is saved to the device at once.
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useDevice } from '@/db/DeviceProvider';
-import { settingsStore } from '@/db/store';
+import { getExerciseUnit, setExerciseUnit, settingsStore } from '@/db/store';
 import {
   activeWorkout, deleteWorkout, finishWorkout, getSettings, lastTimeSets, listRoutines, loadWorkout, saveRoutine, saveSettings, saveWorkout, type Settings,
 } from '@/db/workouts';
+import { pauseRemainingS, pausing } from '@/logic/setKinds';
 import { swapInWorkout } from '@/logic/substitution';
-import { adjustRest, remainingS, skipRest, startRest, type Timer } from '@/logic/timers';
-import { changesFromRoutine, moveDown, moveUp, linkSuperset, startFromRoutine, unlinkSuperset, updateRoutineFrom, type Routine, type Workout } from '@/logic/workout';
+import { adjustRest, remainingS, restViewMode, setRestViewMode, skipRest, startRest, type Timer } from '@/logic/timers';
+import { unitFor, type WeightUnit } from '@/logic/units';
+import { changesFromRoutine, moveDown, moveUp, linkSuperset, routineFromWorkout, startFromRoutine, unlinkSuperset, updateRoutineFrom, type Routine, type Workout } from '@/logic/workout';
 
 import * as A from './actions';
+import { asCorner, type Corner } from './gestures';
 import { alertScheduler, haptics } from './platform';
 
 export interface BreakTimer {
@@ -40,6 +44,23 @@ interface WorkoutApi {
   discard: () => void;
   updateRoutine: (routine: Routine) => void;
   saveRoutineAs: (r: Routine) => void;
+  /** Save as workout (SPEC 4.7): a new saved workout from this one; returns its id. */
+  saveAsRoutine: (w: Workout) => string;
+  /** The unit this exercise shows in: its own (SPEC 4.16), else the app's. */
+  unitOf: (exerciseId: string) => WeightUnit;
+  hasOwnUnit: (exerciseId: string) => boolean;
+  setUnitOf: (exerciseId: string, unit: WeightUnit | null) => void;
+  /** The rest timer as the full view rather than the compact bar; remembered (SPEC 4.1). */
+  restFull: boolean;
+  setRestFull: (full: boolean) => void;
+  /** A change you can take back from the toast: deleting a set, moving a card (SPEC 4.9). */
+  editUndoable: (message: string, f: (w: Workout) => Workout) => void;
+  undoMessage: string | null;
+  undo: () => void;
+  dismissUndo: () => void;
+  /** Where the break pill sits; it stays there for next time (SPEC 4.1). */
+  pillCorner: Corner;
+  setPillCorner: (corner: Corner) => void;
   edit: (f: (w: Workout, ids: { newId: () => string; now: string }) => Workout) => void;
   addExercise: (exerciseId: string) => void;
   swap: (cardId: string, exerciseId: string) => void;
@@ -66,6 +87,11 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const alerts = useMemo(() => alertScheduler('Rest over'), []);
   const breakAlerts = useMemo(() => alertScheduler('Break over'), []);
   const wasRunning = useRef(false);
+  const wasPausing = useRef(false);
+  const [ownUnits, setOwnUnits] = useState<Record<string, WeightUnit | null>>({});
+  const [restFull, setRestFullState] = useState(() => restViewMode(kv) === 'full');
+  const [undoable, setUndoable] = useState<{ message: string; before: Workout } | null>(null);
+  const [pillCorner, setPillCornerState] = useState<Corner>(() => asCorner(kv.get('break_pill_corner')));
 
   // One clock for every countdown; timers are fixed end times, so pausing the app does not upset them.
   useEffect(() => {
@@ -78,6 +104,24 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     if (wasRunning.current && restLeft === 0) haptics.restOver();
     wasRunning.current = restLeft > 0;
   }, [restLeft]);
+
+  // The rest-pause pause (SPEC 4.8) vibrates when it ends, like the rest timer.
+  const pauseLeft = (workout?.exercises ?? []).reduce((left, e) => {
+    const p = pausing(e.sets);
+    return p ? Math.max(left, pauseRemainingS(p.startedAt, settings.restPauseS, now)) : left;
+  }, 0);
+  useEffect(() => {
+    if (wasPausing.current && pauseLeft === 0) haptics.restOver();
+    wasPausing.current = pauseLeft > 0;
+  }, [pauseLeft]);
+
+  // In the web app a locked screen stops the rest alert, so the screen stays on during a workout (SPEC 4.15).
+  const running = !!workout;
+  useEffect(() => {
+    if (!running) return undefined;
+    void activateKeepAwakeAsync('workout').catch(() => undefined);
+    return () => { void deactivateKeepAwake('workout').catch(() => undefined); };
+  }, [running]);
 
   const putTimers = useCallback((t: Timers) => {
     setTimers(t);
@@ -92,6 +136,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const routineOf = useCallback((w: Workout | null) => (w?.routineId ? routines.find((r) => r.id === w.routineId) ?? null : null), [routines]);
 
   const api = useMemo<WorkoutApi>(() => {
+    const ownUnit = (exerciseId: string) => (exerciseId in ownUnits ? ownUnits[exerciseId] : getExerciseUnit(db, exerciseId));
     const ids = { newId, now: nowIso() };
     const restSettings: A.RestSettings = settings;
     return {
@@ -132,6 +177,33 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         saveRoutine(db, r, { deviceId, now: nowIso(), newId });
         setRoutines(listRoutines(db));
       },
+      saveAsRoutine: (w) => {
+        const r = routineFromWorkout(w, { id: newId(), name: w.name ?? `Workout ${new Date(w.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` });
+        saveRoutine(db, r, { deviceId, now: nowIso(), newId });
+        setRoutines(listRoutines(db));
+        return r.id;
+      },
+      unitOf: (exerciseId) => unitFor(settings, ownUnit(exerciseId)),
+      hasOwnUnit: (exerciseId) => ownUnit(exerciseId) !== null,
+      setUnitOf: (exerciseId, unit) => {
+        setExerciseUnit(db, exerciseId, unit, { deviceId, now: nowIso() });
+        setOwnUnits((u) => ({ ...u, [exerciseId]: unit }));
+      },
+      editUndoable: (message, f) => {
+        if (!workout) return;
+        setUndoable({ message, before: workout });
+        put(f(workout));
+      },
+      undoMessage: undoable?.message ?? null,
+      undo: () => {
+        if (undoable && workout?.id === undoable.before.id) put(undoable.before);
+        setUndoable(null);
+      },
+      dismissUndo: () => setUndoable(null),
+      pillCorner,
+      setPillCorner: (corner) => { kv.set('break_pill_corner', corner); setPillCornerState(corner); },
+      restFull,
+      setRestFull: (full) => { setRestViewMode(kv, full ? 'full' : 'compact'); setRestFullState(full); },
       edit: (f) => workout && put(f(workout, ids)),
       addExercise: (exerciseId) => workout && put(A.addExercise(workout, exerciseId, lastTimeSets(db, exerciseId), newId)),
       swap: (cardId, exerciseId) => workout && put(swapInWorkout(workout, cardId, exerciseId, newId())),
@@ -141,6 +213,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         const wasLogged = card?.sets.find((s) => s.id === setId)?.logged;
         const next = A.logSet(workout, cardId, setId, nowIso());
         put(next);
+        setNow(Date.now());
         if (wasLogged || !card) return;
         haptics.logged();
         if (!settings.autoStartRest) return;
@@ -172,7 +245,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         },
       },
     };
-  }, [workout, routines, settings, timers, now, minimised, db, deviceId, newId, nowIso, put, putTimers, routineOf, alerts, breakAlerts]);
+  }, [workout, routines, settings, timers, now, minimised, db, deviceId, newId, nowIso, put, putTimers, routineOf, alerts, breakAlerts, ownUnits, restFull, kv, undoable, pillCorner]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

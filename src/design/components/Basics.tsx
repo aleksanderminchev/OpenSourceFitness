@@ -19,15 +19,16 @@ export function Card({ children, style, accessibilityLabel }: { children: ReactN
   );
 }
 
-const tagColour = { rough: 'warning', good: 'done', draft: 'textMuted' } as const;
+const tagColour = { rough: 'warning', good: 'done', draft: 'textMuted', kg: 'textMuted', lb: 'textMuted' } as const;
+const tagLabel = { rough: 'rough estimate', good: 'good estimate', draft: 'draft text', kg: 'shown in kg', lb: 'shown in lb' } as const;
 
-/** rough / good on suggested weights, draft on unreviewed feel-it text. Always a word, never colour alone. */
+/** rough / good on suggested weights, draft on unreviewed feel-it text, kg / lb on an exercise in the other unit. Always a word, never colour alone. */
 export function Tag({ kind }: { kind: keyof typeof tagColour }) {
   const { c } = useTheme();
   const col = tagColour[kind];
   return (
     <View
-      accessibilityLabel={`${kind} estimate`.replace('draft estimate', 'draft text')}
+      accessibilityLabel={tagLabel[kind]}
       style={{ alignSelf: 'flex-start', paddingVertical: 2, paddingHorizontal: space['2'], borderRadius: radius.sm, borderWidth: 1, borderColor: c[col] }}>
       <T variant="small" color={col}>{kind}</T>
     </View>

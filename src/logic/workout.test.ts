@@ -9,8 +9,10 @@ import {
   moveCard,
   moveDown,
   moveUp,
+  nextUp,
   repeatWorkout,
   restoreRoutine,
+  routineFromWorkout,
   roundOrder,
   startFromRoutine,
   supersetLabels,
@@ -117,4 +119,56 @@ describe('saved workouts (SPEC 4.7)', () => {
     const done = (id: string, finishedAt: string | null): Workout => ({ id, routineId: 'r1', startedAt: '2026-12-01T18:00:00Z', finishedAt, exercises: [] });
     expect(lastDone('r1', [done('a', '2026-12-01T19:00:00Z'), done('b', '2026-12-08T19:00:00Z'), done('c', null)])).toBe('2026-12-08T19:00:00Z');
   });
+
+  it('Save as workout keeps exercises, order, supersets, rest, top sets, rep range and set kind', () => {
+    const w: Workout = {
+      id: 'w', name: 'Push', startedAt: '2026-12-17T18:00:00Z', finishedAt: '2026-12-17T19:00:00Z',
+      exercises: [
+        { id: 'a', exerciseId: 'Bench', supersetGroup: 1, restS: 120, sets: [
+          { id: 'a0', kind: 'normal', isWarmup: true, weightKg: 60, reps: 10, restAfterS: 60 },
+          { id: 'a1', kind: 'normal', weightKg: 100, reps: 8, restAfterS: 180 },
+          { id: 'a2', kind: 'normal', weightKg: 100, reps: 6 },
+        ] },
+        { id: 'b', exerciseId: 'Row', supersetGroup: 1, restS: null, sets: [{ id: 'b1', kind: 'normal', weightKg: 70, reps: 10 }] },
+        { id: 'c', exerciseId: 'Raise', supersetGroup: null, restS: 60, sets: [
+          { id: 'c1', kind: 'normal', weightKg: 14, reps: 12, toFailure: true },
+          { id: 'c2', kind: 'drop', parentSetId: 'c1', weightKg: 10, reps: 8 },
+        ] },
+        { id: 'd', exerciseId: 'Curl', supersetGroup: null, restS: null, sets: [{ id: 'd1', kind: 'normal', weightKg: null, reps: null }] },
+      ],
+    };
+    const r = routineFromWorkout(w, { id: 'r9', name: 'Push' });
+    expect(r).toMatchObject({ id: 'r9', name: 'Push' });
+    expect(r.exercises.map((e) => [e.exerciseId, e.supersetGroup, e.restS, e.targetSets, e.repMin, e.repMax, e.setKind])).toEqual([
+      ['Bench', 1, 120, 2, 6, 8, 'normal'],
+      ['Row', 1, null, 1, 10, 10, 'normal'],
+      ['Raise', null, 60, 1, 12, 12, 'drop'],
+      ['Curl', null, null, 1, 8, 12, 'normal'],
+    ]);
+    expect(r.exercises[0].restAfterS).toEqual([180, 120]);
+    expect(r.exercises[1].restAfterS).toBeUndefined();
+  });
 });
+
+describe('what is next (SPEC 4.1, 4.2)', () => {
+  const logged = (w: Workout, ids: string[]): Workout => ({
+    ...w,
+    exercises: w.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => (ids.includes(s.id) ? { ...s, logged: true } : s)) })),
+  });
+
+  it('goes round the superset: A1, then A2, then A1 again', () => {
+    expect(nextUp(pushPull())).toEqual({ workoutExerciseId: 'e1', setIndex: 0 });
+    expect(nextUp(logged(pushPull(), ['e1-s1']))).toEqual({ workoutExerciseId: 'e2', setIndex: 0 });
+    expect(nextUp(logged(pushPull(), ['e1-s1', 'e2-s1']))).toEqual({ workoutExerciseId: 'e1', setIndex: 1 });
+  });
+
+  it('a set skipped earlier comes back first', () => {
+    expect(nextUp(logged(pushPull(), ['e1-s1', 'e1-s2', 'e2-s2']))).toEqual({ workoutExerciseId: 'e2', setIndex: 0 });
+  });
+
+  it('nothing when every set is logged', () => {
+    const w = pushPull();
+    expect(nextUp(logged(w, w.exercises.flatMap((e) => e.sets.map((s) => s.id))))).toBeNull();
+  });
+});
+
