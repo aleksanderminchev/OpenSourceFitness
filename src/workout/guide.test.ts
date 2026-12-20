@@ -47,21 +47,39 @@ describe('what an exercise shows (SPEC 4.3)', () => {
 
 describe('where a suggestion came from', () => {
   it('your own ratio is named as yours', () => {
-    expect(sourceText({ exerciseId: bench.id, date: '2026-12-01', ratio: 1.1, startingGuess: false }, machineBench, catalogue)).toBe(
+    expect(sourceText({ exerciseId: bench.id, date: '2026-12-01', ratio: 1.1, startingGuess: false, ownRatio: true }, machineBench, catalogue)).toBe(
       'from Barbell Bench Press - Medium Grip (1 Dec) · your barbell to machine ratio 1.1',
     );
   });
 
   it('the same kind needs no factor', () => {
-    expect(sourceText({ exerciseId: bench.id, date: '2026-12-01', ratio: 1, startingGuess: false }, byId('Barbell_Incline_Bench_Press_-_Medium_Grip'), catalogue)).toBe(
+    expect(sourceText({ exerciseId: bench.id, date: '2026-12-01', ratio: 1, startingGuess: false, ownRatio: false }, byId('Barbell_Incline_Bench_Press_-_Medium_Grip'), catalogue)).toBe(
       'from Barbell Bench Press - Medium Grip (1 Dec)',
     );
   });
 
   it('a starting guess from a kind other than barbell names both factors', () => {
     const row = byId('Seated_Cable_Rows');
-    expect(sourceText({ exerciseId: row.id, date: '2026-12-01', ratio: 1 / 0.7, startingGuess: true }, byId('Bent_Over_Barbell_Row'), catalogue)).toBe(
-      'from Seated Cable Rows (1 Dec) · barbell factor 1 ÷ cable 0.7, starting guess',
+    expect(sourceText({ exerciseId: row.id, date: '2026-12-01', ratio: 1 / 0.9, startingGuess: true, ownRatio: false }, byId('Bent_Over_Barbell_Row'), catalogue)).toBe(
+      'from Seated Cable Rows (1 Dec) · barbell factor 1 ÷ cable 0.9, starting guess',
+    );
+  });
+
+  it('an isolation exercise names the isolation factor', () => {
+    expect(sourceText({ exerciseId: bench.id, date: '2026-12-01', ratio: 0.54, startingGuess: true, ownRatio: false }, byId('Butterfly'), catalogue)).toBe(
+      'from Barbell Bench Press - Medium Grip (1 Dec) · machine factor 1.2, isolation 0.45, starting guess',
+    );
+  });
+
+  it('a load factor is named with your own ratio, and is still a guess', () => {
+    expect(sourceText({ exerciseId: 'Barbell_Squat', date: '2026-12-01', ratio: 1.65, startingGuess: true, ownRatio: true }, byId('Leg_Press'), catalogue)).toBe(
+      'from Barbell Squat (1 Dec) · your barbell to machine ratio 1.1, Leg Press load 1.5, starting guess',
+    );
+  });
+
+  it('a load factor within the same kind', () => {
+    expect(sourceText({ exerciseId: 'Dumbbell_Bench_Press', date: '2026-12-01', ratio: 0.8, startingGuess: true, ownRatio: false }, byId('Incline_Dumbbell_Press'), catalogue)).toBe(
+      'from Dumbbell Bench Press (1 Dec) · Incline Dumbbell Press load 0.8, starting guess',
     );
   });
 });

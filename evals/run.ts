@@ -63,7 +63,7 @@ if (unreviewed) {
 }
 
 // Suggested weight -----------------------------------------------------------------
-interface WeightCase { id: string; known: { exercise: string; weightKg: number; reps: number }; target: string; actual: { weightKg: number; reps: number } }
+interface WeightCase { id: string; known: { exercise: string; weightKg: number; reps: number }; target: string; actual: { weightKg: number; reps: number }; madeUp?: boolean }
 const weightCases = lines<WeightCase>('suggested-weight.jsonl');
 
 const weightRow = guarded('Suggested weight', String(weightCases.length), 'middle ≤ 10 %, max ≤ 25 %, over ≤ 15 %', () => {
@@ -88,7 +88,8 @@ const weightRow = guarded('Suggested weight', String(weightCases.length), 'middl
   const ok = missing === 0 && middle <= 0.1 && max <= 0.25 && over <= 0.15;
   return { score: `middle ${pct(middle)}, max ${pct(max)}, over ${pct(over)}${missing ? `, ${missing} none` : ''}`, status: ok ? 'pass' : 'FAIL' };
 });
-weightRow.note = [weightRow.note, 'cases are made up until M7 adds your real ones'].filter(Boolean).join('; ');
+const madeUp = weightCases.filter((c) => c.madeUp).length;
+if (madeUp) weightRow.note = [weightRow.note, `${madeUp} of ${weightCases.length} cases are made up until M7 adds your real ones`].filter(Boolean).join('; ');
 
 // Feel it ---------------------------------------------------------------------------
 // Every text in the app's data is checked, written or drafted (SPEC 8, Feel it).

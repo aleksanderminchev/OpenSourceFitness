@@ -65,7 +65,7 @@ describe('suggested starting weight (SPEC 4.3)', () => {
 describe('more on the suggestion (SPEC 4.3)', () => {
   it('names each source with the ratio it used, best first', () => {
     const s = suggestWeight(machineBench, benchHistory, catalogue, { weightStepKg: 2.5 });
-    expect(s?.sources).toEqual([{ exerciseId: bench.id, date: '2026-12-01', ratio: 1.2, startingGuess: true }]);
+    expect(s?.sources).toEqual([{ exerciseId: bench.id, date: '2026-12-01', ratio: 1.2, startingGuess: true, ownRatio: false }]);
   });
 
   it('a dumbbell press from the bench uses the weight of one dumbbell', () => {
@@ -99,6 +99,54 @@ describe('more on the suggestion (SPEC 4.3)', () => {
 
   it('never uses the target exercise itself', () => {
     expect(suggestWeight(machineBench, sessions(machineBench.id, 150), catalogue, { weightStepKg: 2.5 })).toBeNull();
+  });
+});
+
+describe('factors beyond the kind of resistance (SPEC 4.3 step 3)', () => {
+  const step = { weightStepKg: 2.5 };
+
+  it('an isolation exercise from a compound one is scaled by 0.45, as a guess', () => {
+    // Pec deck from bench: 126.67 × 1.2 × 0.45 = 68.4; ÷ 1.2667 = 54 → 52.5
+    const s = suggestWeight(byId('Butterfly'), benchHistory, catalogue, step);
+    expect(s?.weightKg).toBe(52.5);
+    expect(s?.quality).toBe('rough');
+  });
+
+  it('dumbbells on an overhead press take 0.5 of the barbell, not 0.4', () => {
+    // 72 × 0.5 ÷ 1.2667 = 28.4 → 27.5
+    expect(suggestWeight(byId('Dumbbell_Shoulder_Press'), sessions('Standing_Military_Press', 72), catalogue, step)?.weightKg).toBe(27.5);
+  });
+
+  it('a cable row is 0.9 of a barbell row', () => {
+    // 93.33 ÷ 0.9 ÷ 1.2667 = 81.9 → 80
+    expect(suggestWeight(byId('Bent_Over_Barbell_Row'), sessions('Seated_Cable_Rows', 93.33), catalogue, step)?.weightKg).toBe(80);
+  });
+
+  it('an exercise with its own load factor: leg press 1.5, hack squat 0.9', () => {
+    const squat = sessions('Barbell_Squat', 126.67);
+    // 126.67 × 1.2 × 1.5 ÷ 1.2667 = 180; × 1.2 × 0.9 ÷ 1.2667 = 108 → 107.5
+    expect(suggestWeight(byId('Leg_Press'), squat, catalogue, step)?.weightKg).toBe(180);
+    expect(suggestWeight(byId('Hack_Squat'), squat, catalogue, step)?.weightKg).toBe(107.5);
+  });
+
+  it('a load factor is a guess even within the same kind', () => {
+    const s = suggestWeight(byId('Incline_Dumbbell_Press'), sessions('Dumbbell_Bench_Press', 50.67), catalogue, step);
+    // 50.67 × 0.8 ÷ 1.2667 = 32 → 30
+    expect(s?.weightKg).toBe(30);
+    expect(s?.usedStartingGuess).toBe(true);
+  });
+
+  it('your own ratio replaces only the kind factor; the load factor stays', () => {
+    // 126.67 × 1.1 × 1.5 ÷ 1.2667 = 165
+    const s = suggestWeight(byId('Leg_Press'), sessions('Barbell_Squat', 126.67), catalogue, { ...step, personalRatios: [{ from: 'barbell', to: 'machine', ratio: 1.1 }] });
+    expect(s?.weightKg).toBe(165);
+  });
+
+  it('your own ratio leaves the load factors out', () => {
+    // Squat 126.67 and leg press 228 (1.5 × 1.2 × the squat): the barbell-to-machine ratio is 1.2
+    const ratios = personalRatios([...sessions('Barbell_Squat', 126.67), ...sessions('Leg_Press', 228)], catalogue);
+    expect(ratios).toHaveLength(1);
+    expect(ratios[0].ratio).toBeCloseTo(1.2, 2);
   });
 });
 

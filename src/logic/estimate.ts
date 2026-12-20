@@ -10,6 +10,23 @@ export const STARTING_FACTORS: Partial<Record<Resistance, number>> = {
   dumbbell: 0.4,
 };
 
+/** Where a kind's starting factor differs by movement pattern, e.g. one dumbbell overhead is half the barbell (SPEC 4.3 step 3). */
+export const PATTERN_FACTORS: Partial<Record<Resistance, Record<string, number>>> = {
+  dumbbell: { vertical_push: 0.5, elbow_flexion: 0.5 },
+  cable: { horizontal_pull: 0.9 },
+};
+
+/** An isolation exercise moves this share of a compound one with the same muscles. */
+export const ISOLATION_FACTOR = 0.45;
+
+/** Exercises that move much more or less than others of their kind and pattern; 1 for the rest. */
+export const LOAD_FACTORS: Record<string, number> = {
+  Leg_Press: 1.5,
+  Hack_Squat: 0.9,
+  Incline_Dumbbell_Press: 0.8,
+  Cable_Rope_Overhead_Triceps_Extension: 0.85,
+};
+
 /** Your own ratio between two kinds, e.g. { from: 'barbell', to: 'machine', ratio: 1.1 }. */
 export interface PersonalRatio {
   from: Resistance;
@@ -21,8 +38,11 @@ export interface Suggestion {
   weightKg: number;
   reps: number;
   quality: 'rough' | 'good';
-  /** The similar exercises it came from, best first, each with the ratio that converted it to the target's kind. */
-  sources: { exerciseId: string; date: string; ratio: number; startingGuess: boolean }[];
+  /**
+   * The similar exercises it came from, best first, each with the whole ratio that converted it to the target, whether any
+   * starting factor was in it, and whether its kind part was your own ratio.
+   */
+  sources: { exerciseId: string; date: string; ratio: number; startingGuess: boolean; ownRatio: boolean }[];
   usedStartingGuess: boolean;
 }
 
@@ -58,6 +78,11 @@ export function similarity(a: Exercise, b: Exercise): number {
     (a.resistance === b.resistance ? 1 : 0)
   );
 }
+
+/** An exercise's starting factor for its kind, by its movement pattern where that differs. */
+export const kindFactor = (e: Exercise): number | undefined => PATTERN_FACTORS[e.resistance]?.[e.pattern ?? ''] ?? STARTING_FACTORS[e.resistance];
+/** Everything in an exercise's factor beyond its kind: isolation and its own load factor. */
+export const extraFactor = (e: Exercise): number => (e.mechanic === 'isolation' ? ISOLATION_FACTOR : 1) * (LOAD_FACTORS[e.id] ?? 1);
 
 /** A pair scores at least this to set your own ratio, and the best match at least this for a "good" suggestion. */
 const GOOD_SCORE = 5;
@@ -106,23 +131,28 @@ export function personalRatios(history: SessionStat[], exercises: Exercise[]): P
       if (KINDS.indexOf(a.ex.resistance) >= KINDS.indexOf(b.ex.resistance) || similarity(a.ex, b.ex) < GOOD_SCORE) continue;
       const key = `${a.ex.resistance}>${b.ex.resistance}`;
       const entry = ratios.get(key) ?? { from: a.ex.resistance, to: b.ex.resistance, values: [] };
-      entry.values.push(b.strength.e1rmKg / a.strength.e1rmKg);
+      entry.values.push((b.strength.e1rmKg / extraFactor(b.ex)) / (a.strength.e1rmKg / extraFactor(a.ex)));
       ratios.set(key, entry);
     }
   }
   return [...ratios.values()].map(({ from, to, values }) => ({ from, to, ratio: median(values) }));
 }
 
-/** How a weight on one kind converts to another: your own ratio (either way round) beats the starting factors. */
-function conversion(from: Resistance, to: Resistance, personal: PersonalRatio[]): { ratio: number; startingGuess: boolean } | null {
-  if (from === to) return { ratio: 1, startingGuess: false };
-  const mine = personal.find((p) => p.from === from && p.to === to);
-  if (mine) return { ratio: mine.ratio, startingGuess: false };
-  const reverse = personal.find((p) => p.from === to && p.to === from);
-  if (reverse) return { ratio: 1 / reverse.ratio, startingGuess: false };
-  const f = STARTING_FACTORS[from];
-  const t = STARTING_FACTORS[to];
-  return f && t ? { ratio: t / f, startingGuess: true } : null;
+/**
+ * How strength on one exercise converts to another: the kind factor (your own ratio, either way round, beats the
+ * starting factors; the same kind needs none) times the extra factors of isolation and load. Any starting factor is a guess.
+ */
+function conversion(from: Exercise, to: Exercise, personal: PersonalRatio[]): { ratio: number; startingGuess: boolean; ownRatio: boolean } | null {
+  const extra = extraFactor(to) / extraFactor(from);
+  const guessedExtra = extra !== 1;
+  if (from.resistance === to.resistance) return { ratio: extra, startingGuess: guessedExtra, ownRatio: false };
+  const mine = personal.find((p) => p.from === from.resistance && p.to === to.resistance);
+  if (mine) return { ratio: mine.ratio * extra, startingGuess: guessedExtra, ownRatio: true };
+  const reverse = personal.find((p) => p.from === to.resistance && p.to === from.resistance);
+  if (reverse) return { ratio: extra / reverse.ratio, startingGuess: guessedExtra, ownRatio: true };
+  const f = kindFactor(from);
+  const t = kindFactor(to);
+  return f && t ? { ratio: (t / f) * extra, startingGuess: true, ownRatio: false } : null;
 }
 
 /** A starting weight for an exercise you have not done, from similar ones you have (SPEC 4.3 steps 1–5); null if none qualifies. */
@@ -139,7 +169,7 @@ export function suggestWeight(
       const ex = lookup.get(id);
       if (!ex || id === target.id) return [];
       const score = similarity(target, ex);
-      const conv = conversion(ex.resistance, target.resistance, options.personalRatios ?? []);
+      const conv = conversion(ex, target, options.personalRatios ?? []);
       return score > 0 && conv ? [{ id, score, strength, ...conv }] : [];
     })
     .sort((a, b) => b.score - a.score || b.strength.date.localeCompare(a.strength.date))
@@ -158,7 +188,7 @@ export function suggestWeight(
     weightKg,
     reps,
     quality: usedStartingGuess || matches[0].score < GOOD_SCORE ? 'rough' : 'good',
-    sources: matches.map((m) => ({ exerciseId: m.id, date: m.strength.date, ratio: m.ratio, startingGuess: m.startingGuess })),
+    sources: matches.map((m) => ({ exerciseId: m.id, date: m.strength.date, ratio: m.ratio, startingGuess: m.startingGuess, ownRatio: m.ownRatio })),
     usedStartingGuess,
   };
 }

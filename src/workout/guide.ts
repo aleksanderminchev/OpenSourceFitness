@@ -1,5 +1,5 @@
 // What an exercise shows when you add it or open its page: your averages, a suggested start, or nothing (SPEC 4.3).
-import { personalRatios, STARTING_FACTORS, suggestWeight, type Suggestion } from '@/logic/estimate';
+import { extraFactor, ISOLATION_FACTOR, kindFactor, LOAD_FACTORS, personalRatios, suggestWeight, type Suggestion } from '@/logic/estimate';
 import { averages } from '@/logic/history';
 import type { Exercise, SessionStat } from '@/logic/types';
 import { LB_PER_KG, showWeight, type WeightUnit } from '@/logic/units';
@@ -15,15 +15,31 @@ function shortDate(iso: string): string {
   return new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-/** Where a suggestion came from: the exercise, its day, and how it was converted to the target's kind. */
+/** An exercise's factors beyond its kind, as words: "isolation 0.45", "Leg Press load 1.5". */
+function extras(e: Exercise): string[] {
+  const load = LOAD_FACTORS[e.id];
+  return [e.mechanic === 'isolation' ? `isolation ${num(ISOLATION_FACTOR)}` : null, load ? `${e.name} load ${num(load)}` : null].filter((x): x is string => x !== null);
+}
+
+/** Where a suggestion came from: the exercise, its day, and each factor that converted it to the target (SPEC 4.3). */
 export function sourceText(source: Suggestion['sources'][number], target: Exercise, exercises: Exercise[]): string {
   const from = exercises.find((e) => e.id === source.exerciseId);
   const head = `from ${from?.name ?? source.exerciseId} (${shortDate(source.date)})`;
-  if (!from || from.resistance === target.resistance) return head;
-  if (!source.startingGuess) return `${head} · your ${from.resistance} to ${target.resistance} ratio ${num(source.ratio)}`;
-  const fromFactor = STARTING_FACTORS[from.resistance] ?? 1;
-  const factor = `${target.resistance} factor ${num(STARTING_FACTORS[target.resistance] ?? 1)}`;
-  return `${head} · ${fromFactor === 1 ? factor : `${factor} ÷ ${from.resistance} ${num(fromFactor)}`}, starting guess`;
+  if (!from) return head;
+  const toExtras = extras(target);
+  const fromExtras = extras(from);
+  const shared = toExtras.filter((x) => fromExtras.includes(x));
+  const parts: string[] = [];
+  if (from.resistance !== target.resistance) {
+    const fromFactor = kindFactor(from) ?? 1;
+    const ownRatio = source.ratio / (extraFactor(target) / extraFactor(from));
+    parts.push(source.ownRatio
+      ? `your ${from.resistance} to ${target.resistance} ratio ${num(ownRatio)}`
+      : `${target.resistance} factor ${num(kindFactor(target) ?? 1)}${fromFactor === 1 ? '' : ` ÷ ${from.resistance} ${num(fromFactor)}`}`);
+  }
+  parts.push(...toExtras.filter((x) => !shared.includes(x)), ...fromExtras.filter((x) => !shared.includes(x)).map((x) => `÷ ${x}`));
+  if (source.startingGuess) parts.push('starting guess');
+  return parts.length ? `${head} · ${parts.join(', ')}` : head;
 }
 
 /**

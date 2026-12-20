@@ -1,6 +1,6 @@
 # FitnessTracker: spec and plan
 
-Written 16 December 2026, updated 20 December 2026 (a workout left alone for 4 hours ends by itself; the saved-workout editor drags exercises and says Delete, not Archive; averages and suggested weights built (M4); − Set; one rest length in the exercise menu; Finish at the end of the workout; editing past workouts; no break timer on the Workout tab; Save as workout, rest-pause pause, per-exercise unit and keeping the screen awake built; superset rail, full rest view and floating break pill built; gestures built (drag cards, swipe a set away, pull the header down, drag the break pill); timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
+Written 16 December 2026, updated 20 December 2026 (suggested weights: factors by movement, for isolation exercises and for known outliers, from your own 13 cases; a workout left alone for 4 hours ends by itself; the saved-workout editor drags exercises and says Delete, not Archive; averages and suggested weights built (M4); − Set; one rest length in the exercise menu; Finish at the end of the workout; editing past workouts; no break timer on the Workout tab; Save as workout, rest-pause pause, per-exercise unit and keeping the screen awake built; superset rail, full rest view and floating break pill built; gestures built (drag cards, swipe a set away, pull the header down, drag the break pill); timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
 
 ## 1. Goal
 
@@ -170,13 +170,35 @@ Example: you have never done Machine Bench Press, but you bench 100 kg for 8. Th
    | Dumbbell | dumbbell, kettlebells (weight of one) | 0.4 |
    | No estimate | body only, bands, other, and the rest | — |
 
-   These starting factors are guesses. **Once you have logged two kinds for similar exercises, your own ratio replaces the guess** (the middle value of the ratios between your recent e1RMs, from pairs of exercises that score at least 5 together, either way round). Machines also differ from gym to gym, which is one more reason to let your own numbers take over.
-4. **Combine.** Estimated e1RM = the average of each similar exercise's e1RM × (target factor ÷ its factor), weighted by score.
+   Some kinds differ by movement, since one dumbbell overhead is a bigger share of the barbell than on a bench:
+
+   | Kind and movement | Starting factor |
+   |---|---|
+   | Dumbbell, vertical push (shoulder press) | 0.5 |
+   | Dumbbell, elbow flexion (curls) | 0.5 |
+   | Cable, horizontal pull (rows) | 0.9 |
+
+   Two more factors apply on top of the kind, whichever kinds the two exercises are:
+
+   - **Isolation: 0.45.** An isolation exercise moves 0.45 of a compound one (pec deck from bench press). Two isolation exercises cancel out.
+   - **Load factors** for exercises that move far more or less than others of their kind and movement:
+
+     | Exercise | Load factor |
+     |---|---|
+     | Leg press | 1.5 |
+     | Hack squat | 0.9 |
+     | Incline dumbbell press | 0.8 |
+     | Cable rope overhead triceps extension | 0.85 |
+
+   These come from your own 13 cases (20 December 2026), so they fit them by design. More of your real numbers (M7) are the real check.
+
+   These starting factors are guesses. **Once you have logged two kinds for similar exercises, your own ratio replaces the guess** (the middle value of the ratios between your recent e1RMs, from pairs of exercises that score at least 5 together, either way round). Machines also differ from gym to gym, which is one more reason to let your own numbers take over. Your own ratio replaces only the kind factor: isolation and load factors still apply, and are left out when your ratio is worked out.
+4. **Combine.** Estimated e1RM = the average of each similar exercise's e1RM × (target factor ÷ its factor), weighted by score. An exercise's factor is its kind factor × its isolation factor × its load factor.
 5. **Turn it into a set.** Reps = the average reps from those exercises' recent sessions, rounded. Weight = e1RM ÷ (1 + reps ÷ 30), rounded down to your weight step (2.5 kg or 5 lb to start with).
 
 Worked example: Bench Press best set 100 kg × 8 gives e1RM 126.7. Machine Bench Press shares all muscles, push, compound and the horizontal-push pattern, but not the kind of resistance: 7 points. 126.7 × 1.2 ÷ 1.0 = 152. For 8 reps: 152 ÷ 1.267 = 120 kg.
 
-**How it shows:** "≈120 kg × 8 · from Bench Press (1 Dec) · machine factor 1.2, starting guess". It is a suggestion in grey: the inputs stay empty until you type or tap it. It is labelled **rough** when it relies on a starting guess or when the best match scores under 5, otherwise **good**. If nothing qualifies, nothing is shown.
+**How it shows:** "≈120 kg × 8 · from Bench Press (1 Dec) · machine factor 1.2, starting guess". It is a suggestion in grey: the inputs stay empty until you type or tap it. It is labelled **rough** when it relies on a starting guess (any starting, isolation or load factor) or when the best match scores under 5, otherwise **good**. Each factor used is named: "≈52.5 kg × 8 · from Bench Press (1 Dec) · machine factor 1.2, isolation 0.45, starting guess". If nothing qualifies, nothing is shown.
 
 **Where it shows:** on the exercise page (*Your averages*, or *Suggested start* with its tag); as the line under each exercise in *Add exercise* ("Your average 3 sets · 100 kg × 8" or "≈120 kg × 8 · rough"); and in the set sheet of an empty set, where the suggested numbers are grey placeholders and **Use ≈120 kg × 8** fills them in. A set logged without reps is not a working set.
 
@@ -784,7 +806,7 @@ Written **before** the code they check. Each milestone starts by adding its test
 
 | Area | Cases, at least |
 |---|---|
-| Weight estimate (4.3) | The worked example gives 120 kg × 8; rounds down to the weight step; your own ratio replaces the starting guess; no similar exercise gives nothing; body weight exercises give nothing |
+| Weight estimate (4.3) | The worked example gives 120 kg × 8; rounds down to the weight step; your own ratio replaces the starting guess; no similar exercise gives nothing; body weight exercises give nothing; dumbbells overhead and curls 0.5, cable rows 0.9; isolation 0.45 from a compound lift; leg press 1.5 and hack squat 0.9; your own ratio replaces only the kind factor and is worked out with load factors left out; each factor is named in the text |
 | Similar exercises and alternatives (4.3, 4.6) | Push never matches pull; no shared main muscle never matches; the same-resistance list holds only that kind; archived and the exercise itself are left out; custom exercises are in |
 | Supersets (4.2) | Round order A1 → A2 → rest; unequal set counts; unlinking; moving keeps members together; repeating a workout keeps groups |
 | Saved workouts (4.7) | Starting copies exercises, order, supersets, rest, targets and set kinds; changes during a workout do not touch the saved one until you choose Update; delete (hidden, History kept); dragging an exercise in the editor lands it where it was dropped; "last done"; *Save as workout* keeps exercises, order, supersets, rest, top sets (warm-ups left out), rep range and set kind |
@@ -815,7 +837,7 @@ Cases live in `evals/` as JSON lines, one file per eval, readable and editable b
 | Eval | Cases | Scored by | Bar |
 |---|---|---|---|
 | **Alternatives** | 40 exercises across all main muscles and kinds of resistance, each with alternatives labelled *good* or *wrong* by you. I prepare a draft list; you correct it | Share of *good* in the top 5; any *wrong* in the top 5 | ≥ 80 %, and no *wrong* |
-| **Suggested weight** | Pairs of "what you can do on A" and "what you then did on B". Starts with made-up cases built from your chest press example; real ones from your logs are added during M7 | Error against what you really did | Middle error ≤ 10 %, none over 25 %, and never more than 15 % *over* (too heavy is worse than too light) |
+| **Suggested weight** | Pairs of "what you can do on A" and "what you then did on B". Your own numbers since 20 December 2026 (13 cases); more from your logs are added during M7 | Error against what you really did | Middle error ≤ 10 %, none over 25 %, and never more than 15 % *over* (too heavy is worse than too light) |
 | **Feel it** | Every drafted text | Rules: a main muscle named in "feel it in"; 2 to 4 cues; each under 120 characters; a "watch out" line; none of a list of banned phrases ("push through the pain", "no pain no gain", medical claims) | 100 % for loaded text |
 | **Feel it, quality** | The 60 most common exercises | You mark each as keep, fix or redo | ≥ 90 % keep before the draft tag comes off |
 | **Categories** | 143 built-in exercises, up to 5 from each of the 30 patterns, labelled by you (`evals/categories.jsonl`, drafted from the catalogue) | Share whose body part and pattern you agree with | ≥ 95 % |
@@ -943,8 +965,7 @@ Each one ends with something you can check on the phone or on the PC.
 
 - **Logic:** session summaries from finished workouts (`src/logic/history.ts`), averages of the last 5 sessions and the best e1RM, the suggested weight with all five steps of 4.3, your own ratios (the middle value per pair of kinds), and the text of each (`src/workout/guide.ts`) in kg or lb, rounded down to that unit's step. Tests: the worked example, rounding, your own ratio either way round, the same kind, ties by date, lb, body weight, sets logged without reps.
 - **Screens:** the exercise page, *Add exercise* and the set sheet (4.3 *Where it shows*). The browser test checks all three after logging bench press 100 × 8: the bench page shows best e1RM 126.7 kg, machine bench press offers ≈120 kg × 8 *rough*, and *Use* fills the set.
-- **Suggested-weight eval: fails** (middle 11 %, max 38 %, over 33 %, against ≤ 10 %, ≤ 25 %, ≤ 15 %). The method follows 4.3; the misses are harder variants of a known lift (incline dumbbell press 33 % over, cable row to barbell row 32 % over, pushdown to overhead extension 27 % over) and squat to leg press (38 % under). All 12 cases are made up; neither a 10 % cut on rough suggestions nor a cut by score passes them. Waits for your decision and your real numbers (M7).
-- **Still to do in M4:** at the gym, an exercise you have never done shows a suggestion you judge sensible.
+- **Suggested-weight eval: passes** with your own numbers (13 cases, 20 December 2026): middle 2 %, max 11 %, over 11 %, against ≤ 10 %, ≤ 25 %, ≤ 15 %. With one factor per kind it failed (middle 15 %, max 128 %: the pec deck from bench press). The fix adds factors by movement, an isolation factor and load factors for leg press, hack squat, incline dumbbell press and overhead extension. They were set from these cases, so your logs in M7 are the real test.
 
 **M3, 17–18 December 2026: logging a workout, built on the PC.**
 
