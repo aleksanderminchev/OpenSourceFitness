@@ -5,7 +5,7 @@ import { makeBackup, readBackup } from './backup';
 import { migrate, migrations } from './migrations';
 import { openTestDb } from './testDb';
 import {
-  activeWorkout, DEFAULT_SETTINGS, deleteWorkout, exportAll, finishWorkout, getSettings, lastTimeSets, listRoutines, loadWorkout,
+  activeWorkout, DEFAULT_SETTINGS, deleteWorkout, exerciseHistory, exportAll, finishWorkout, getSettings, lastTimeSets, listRoutines, loadWorkout,
   pastSwaps, restoreAll, saveRoutine, saveSettings, saveWorkout, setRoutineArchived,
 } from './workouts';
 
@@ -82,6 +82,21 @@ describe('last time (SPEC 4, item 6)', () => {
     w.exercises[3] = { ...w.exercises[3], exerciseId: 'Cable_Rope_Overhead_Triceps_Extension', substitutedFor: 'Triceps_Pushdown' };
     saveWorkout(db, w, DEV);
     expect(pastSwaps(db, 'Triceps_Pushdown')).toEqual([{ exerciseId: 'Cable_Rope_Overhead_Triceps_Extension', count: 1 }]);
+  });
+});
+
+describe('session summaries on the device (SPEC 4.3, 6)', () => {
+  it('come from finished workouts only, one row per exercise', () => {
+    const db = fresh();
+    saveWorkout(db, { ...logged(pushPull()), id: 'done', finishedAt: '2026-12-15T19:00:00Z' }, DEV);
+    const running = logged({ ...pushPull(), id: 'running', startedAt: '2026-12-16T18:00:00Z' });
+    running.exercises = running.exercises.map((e) => ({ ...e, id: `r-${e.id}`, sets: e.sets.map((s) => ({ ...s, id: `r-${s.id}` })) }));
+    saveWorkout(db, running, DEV);
+    const stats = exerciseHistory(db);
+    expect(stats.map((s) => s.exerciseId).sort()).toEqual(pushPull().exercises.map((e) => e.exerciseId).sort());
+    expect(stats.every((s) => s.date === '2026-12-15T18:00:00Z')).toBe(true);
+    const bench = stats.find((s) => s.exerciseId === 'Barbell_Bench_Press_-_Medium_Grip');
+    expect(bench).toMatchObject({ workingSets: 3, avgWeightKg: 50, avgReps: 10 });
   });
 });
 

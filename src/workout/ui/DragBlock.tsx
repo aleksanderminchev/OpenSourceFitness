@@ -50,3 +50,9 @@ export function DragBlock({ name, onRect, onDrag, onDrop, children }: {
     </Animated.View>
   );
 }
+
+/** Where a held block would land. */
+export function DropLine() {
+  const { c } = useTheme();
+  return <View accessibilityLabel="Drop here" style={{ height: 3, borderRadius: radius.pill, backgroundColor: c.accent }} />;
+}

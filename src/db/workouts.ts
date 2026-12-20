@@ -1,5 +1,6 @@
 // Workouts, saved workouts, settings and backups in the device database (SPEC 4.1–4.9, 4.16, 6).
-import type { SetKind } from '@/logic/types';
+import { sessionStats } from '@/logic/history';
+import type { SessionStat, SetKind } from '@/logic/types';
 import type { WeightUnit, DistanceUnit } from '@/logic/units';
 import type { PlannedSet, Routine, Workout } from '@/logic/workout';
 
@@ -84,6 +85,11 @@ export function finishedWorkouts(db: SqlDb): Workout[] {
     .all<{ id: string }>('select id from workouts where finished_at is not null order by started_at desc')
     .map((r) => loadWorkout(db, r.id))
     .filter((w): w is Workout => w !== null);
+}
+
+/** Session summaries of every exercise in every finished workout, for averages and suggestions (SPEC 4.3). */
+export function exerciseHistory(db: SqlDb): SessionStat[] {
+  return sessionStats(finishedWorkouts(db));
 }
 
 /** Last time's logged sets of an exercise, in order: from the latest finished workout that has it (SPEC 4, item 6). */

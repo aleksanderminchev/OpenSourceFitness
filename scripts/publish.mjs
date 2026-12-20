@@ -1,4 +1,4 @@
-// npm run publish -- "message": checks the app, then publishes it to Expo Go on the phone with `eas update` (SPEC 3, 8).
+// npm run publish:phone -- "message": checks the app, then publishes it to Expo Go on the phone with `eas update` (SPEC 3, 8).
 // Stops at the first failing step. Tests and evals for later milestones (NotImplementedError, "not implemented", "needs review",
 // "later") do not block; any other failure does. The database tests are left to `npm run check` (they need Docker).
 import { spawnSync } from 'node:child_process';
@@ -40,9 +40,13 @@ if (run('npm', ['run', '--silent', 'build:web'], { stdio: 'inherit' }).status !=
 if (run('npm', ['run', '--silent', 'e2e:web'], { stdio: 'inherit' }).status !== 0) stop('the browser test failed');
 
 step('Publish to Expo Go');
-const commit = run('git', ['log', '-1', '--format=%h %s']).stdout.trim();
-const dirty = run('git', ['status', '--porcelain']).stdout.trim() !== '';
-const message = process.argv.slice(2).join(' ') || `${commit}${dirty ? ' + uncommitted changes' : ''}`;
-const up = run('npx', ['eas-cli@latest', 'update', '--branch', 'main', '--environment', 'production', '--non-interactive', '--message', JSON.stringify(message)], { stdio: 'inherit' });
+// git is a real executable, so it runs without the shell: cmd.exe would split "--format=%h %s" at the space.
+const git = (...args) => spawnSync('git', args, { encoding: 'utf8' }).stdout?.trim() ?? '';
+const commit = git('log', '-1', '--format=%h %s');
+const dirty = git('status', '--porcelain') !== '';
+// npx needs the shell on Windows, where cmd.exe gives " and % their own meaning even inside quotes.
+const message = (process.argv.slice(2).join(' ') || `${commit}${dirty ? ' + uncommitted changes' : ''}`).replace(/["%]/g, "'").trim();
+if (!message) stop('no update message (pass one: npm run publish:phone -- "message")');
+const up = run('npx', ['eas-cli@latest', 'update', '--branch', 'main', '--environment', 'production', '--non-interactive', '--message', `"${message}"`], { stdio: 'inherit' });
 if (up.status !== 0) stop('eas update failed (are you logged in? npx eas-cli@latest login)');
 console.log('\nPublished. On the phone: close Expo Go fully and open the project; if it still shows the old version, close and open it once more.');

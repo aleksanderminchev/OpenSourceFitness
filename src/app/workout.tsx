@@ -1,32 +1,27 @@
 import { router } from 'expo-router';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Alert, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, EmptyState, PullDown, RestTimerBar, RestTimerFull, SupersetRail, T, Toast, supersetColour } from '@/design/components';
-import { useTheme } from '@/design/theme';
-import { radius, space, touch } from '@/design/tokens';
+import { space, touch } from '@/design/tokens';
 import { useDevice } from '@/db/DeviceProvider';
-import { lastTimeSets } from '@/db/workouts';
+import { exerciseHistory, lastTimeSets } from '@/db/workouts';
 import { pauseRemainingS, pausing } from '@/logic/setKinds';
 import { remainingS } from '@/logic/timers';
 import { moveCard, nextUp, supersetLabels, type PlannedSet, type WorkoutExercise } from '@/logic/workout';
 import * as A from '@/workout/actions';
 import { volumeText } from '@/workout/format';
+import { guidesFrom } from '@/workout/guide';
 import { BreakSheet, EditSetSheet, ExercisePicker, MenuSheet, SubstituteSheet, type MenuItem } from '@/workout/ui/Sheets';
 import { dropTarget, restIndexFor, type Rect } from '@/workout/gestures';
 import { BreakPill } from '@/workout/ui/BreakPill';
-import { DragBlock } from '@/workout/ui/DragBlock';
+import { ask } from '@/workout/platform';
+import { DragBlock, DropLine } from '@/workout/ui/DragBlock';
 import { ExerciseCardView } from '@/workout/ui/ExerciseCardView';
 import { clock, useWorkout } from '@/workout/WorkoutProvider';
 
 const GAPS = [60, 90, 120, 180, 240];
-
-/** Where a held card would land. */
-function DropLine() {
-  const { c } = useTheme();
-  return <View accessibilityLabel="Drop here" style={{ height: 3, borderRadius: radius.pill, backgroundColor: c.accent }} />;
-}
 
 /** Cards in order, with each superset's members kept together for its rail. */
 function blocksOf(cards: WorkoutExercise[]): WorkoutExercise[][] {
@@ -39,18 +34,9 @@ function blocksOf(cards: WorkoutExercise[]): WorkoutExercise[][] {
   return out;
 }
 
-function ask(title: string, message: string, buttons: { text: string; onPress?: () => void; style?: 'cancel' | 'destructive' }[]) {
-  if (Platform.OS === 'web') {
-    const ok = buttons.find((b) => b.style !== 'cancel');
-    if (ok && window.confirm(`${title}\n\n${message}`)) ok.onPress?.();
-    return;
-  }
-  Alert.alert(title, message, buttons);
-}
-
 // The active workout (SPEC 4, items 6–8, 13, 14; design system: ActiveWorkout).
 export default function ActiveWorkoutScreen() {
-  const { db, byId } = useDevice();
+  const { db, byId, exercises } = useDevice();
   const wk = useWorkout();
   const { workout, settings, timers, now } = wk;
   const unit = settings.weight;
@@ -75,6 +61,13 @@ export default function ActiveWorkoutScreen() {
     return out;
   }, [db, workout?.exercises]);
 
+  // Averages and suggestions (SPEC 4.3): history does not change while a workout runs.
+  const guides = useMemo(() => guidesFrom(exerciseHistory(db), exercises, settings), [db, exercises, settings]);
+  const guideOf = (exerciseId: string) => {
+    const ex = byId(exerciseId);
+    return ex ? guides(ex, wk.unitOf(exerciseId)) : null;
+  };
+
   if (!workout) {
     return (
       <SafeAreaView style={{ flex: 1 }}>
@@ -98,6 +91,8 @@ export default function ActiveWorkoutScreen() {
   const swapCard = workout.exercises.find((e) => e.id === swapping);
   const editingExercise = workout.exercises.find((e) => e.id === editing?.cardId)?.exerciseId;
   const editUnit = editingExercise ? wk.unitOf(editingExercise) : unit;
+  const editingGuide = editingExercise ? guideOf(editingExercise) : null;
+  const editingSuggestion = editingGuide?.kind === 'suggestion' ? editingGuide : null;
 
   const finish = () => {
     ask('Finish workout?', `${totals.setsLogged} sets logged.`, [
@@ -282,13 +277,22 @@ export default function ActiveWorkoutScreen() {
       ) : null}
       <BreakPill bottom={timers.rest && restLeft > 0 ? (wk.restFull ? 300 : touch.min + space['6'] + space['3']) : space['6']} />
 
-      <ExercisePicker visible={picker} onClose={() => setPicker(false)} onPick={wk.addExercise} />
+      <ExercisePicker
+        visible={picker}
+        onClose={() => setPicker(false)}
+        onPick={wk.addExercise}
+        lineFor={(e) => {
+          const g = guideOf(e.id);
+          return g ? (g.kind === 'averages' ? `Your average ${g.line}` : `${g.line} · ${g.quality}`) : undefined;
+        }}
+      />
       {editing ? (
         <EditSetSheet
           key={editing.set.id}
           set={editing.set}
           unit={editUnit}
           step={editUnit === 'kg' ? settings.stepKg : settings.stepLb}
+          suggestion={editingSuggestion}
           onClose={() => setEditing(null)}
           onSave={(weightKg, reps) => wk.edit((w) => A.updateSet(w, editing.cardId, editing.set.id, { weightKg, reps }))}
           onDelete={() => wk.edit((w) => A.removeSet(w, editing.cardId, editing.set.id))}

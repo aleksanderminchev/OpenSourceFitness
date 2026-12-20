@@ -1,5 +1,4 @@
 // Averages and suggested starting weight (SPEC 4.3).
-import { notImplemented } from './notImplemented';
 import type { Exercise, Resistance, SessionStat } from './types';
 
 /** Starting factors per kind of resistance; your own ratios replace them (SPEC 4.3 step 3). */
@@ -22,8 +21,8 @@ export interface Suggestion {
   weightKg: number;
   reps: number;
   quality: 'rough' | 'good';
-  /** The similar exercises it came from, best first. */
-  sources: { exerciseId: string; date: string }[];
+  /** The similar exercises it came from, best first, each with the ratio that converted it to the target's kind. */
+  sources: { exerciseId: string; date: string; ratio: number; startingGuess: boolean }[];
   usedStartingGuess: boolean;
 }
 
@@ -60,11 +59,106 @@ export function similarity(a: Exercise, b: Exercise): number {
   );
 }
 
+/** A pair scores at least this to set your own ratio, and the best match at least this for a "good" suggestion. */
+const GOOD_SCORE = 5;
+/** Kinds in a fixed order, so each pair of kinds has one direction. */
+const KINDS = Object.keys(STARTING_FACTORS) as Resistance[];
+
+const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
+
+function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+interface Strength {
+  e1rmKg: number;
+  reps: number;
+  date: string;
+}
+
+/** Strength on one exercise: the average best e1RM and reps of its last 3 sessions with an e1RM (SPEC 4.3 step 2). */
+function strengths(history: SessionStat[]): Map<string, Strength> {
+  const sessions = new Map<string, SessionStat[]>();
+  for (const s of history) if (s.bestE1rmKg !== null) sessions.set(s.exerciseId, [...(sessions.get(s.exerciseId) ?? []), s]);
+  const out = new Map<string, Strength>();
+  for (const [id, list] of sessions) {
+    const recent = list.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    out.set(id, { e1rmKg: mean(recent.map((s) => s.bestE1rmKg ?? 0)), reps: mean(recent.map((s) => s.avgReps)), date: recent[0].date });
+  }
+  return out;
+}
+
+/**
+ * Your own ratios between kinds of resistance (SPEC 4.3 step 3): for every two exercises you have logged that are
+ * of different kinds and score at least GOOD_SCORE together, the ratio of their strengths; the middle value per pair of kinds.
+ */
+export function personalRatios(history: SessionStat[], exercises: Exercise[]): PersonalRatio[] {
+  const lookup = new Map(exercises.map((e) => [e.id, e]));
+  const done = [...strengths(history)].flatMap(([id, strength]) => {
+    const ex = lookup.get(id);
+    return ex && KINDS.includes(ex.resistance) ? [{ ex, strength }] : [];
+  });
+  const ratios = new Map<string, { from: Resistance; to: Resistance; values: number[] }>();
+  for (const a of done) {
+    for (const b of done) {
+      if (KINDS.indexOf(a.ex.resistance) >= KINDS.indexOf(b.ex.resistance) || similarity(a.ex, b.ex) < GOOD_SCORE) continue;
+      const key = `${a.ex.resistance}>${b.ex.resistance}`;
+      const entry = ratios.get(key) ?? { from: a.ex.resistance, to: b.ex.resistance, values: [] };
+      entry.values.push(b.strength.e1rmKg / a.strength.e1rmKg);
+      ratios.set(key, entry);
+    }
+  }
+  return [...ratios.values()].map(({ from, to, values }) => ({ from, to, ratio: median(values) }));
+}
+
+/** How a weight on one kind converts to another: your own ratio (either way round) beats the starting factors. */
+function conversion(from: Resistance, to: Resistance, personal: PersonalRatio[]): { ratio: number; startingGuess: boolean } | null {
+  if (from === to) return { ratio: 1, startingGuess: false };
+  const mine = personal.find((p) => p.from === from && p.to === to);
+  if (mine) return { ratio: mine.ratio, startingGuess: false };
+  const reverse = personal.find((p) => p.from === to && p.to === from);
+  if (reverse) return { ratio: 1 / reverse.ratio, startingGuess: false };
+  const f = STARTING_FACTORS[from];
+  const t = STARTING_FACTORS[to];
+  return f && t ? { ratio: t / f, startingGuess: true } : null;
+}
+
+/** A starting weight for an exercise you have not done, from similar ones you have (SPEC 4.3 steps 1–5); null if none qualifies. */
 export function suggestWeight(
   target: Exercise,
   history: SessionStat[],
   exercises: Exercise[],
   options: { weightStepKg: number; personalRatios?: PersonalRatio[] },
 ): Suggestion | null {
-  return notImplemented('suggestWeight', '4.3');
+  if (target.trackingType !== 'weight_reps' || !STARTING_FACTORS[target.resistance]) return null;
+  const lookup = new Map(exercises.map((e) => [e.id, e]));
+  const matches = [...strengths(history)]
+    .flatMap(([id, strength]) => {
+      const ex = lookup.get(id);
+      if (!ex || id === target.id) return [];
+      const score = similarity(target, ex);
+      const conv = conversion(ex.resistance, target.resistance, options.personalRatios ?? []);
+      return score > 0 && conv ? [{ id, score, strength, ...conv }] : [];
+    })
+    .sort((a, b) => b.score - a.score || b.strength.date.localeCompare(a.strength.date))
+    .slice(0, 3);
+  if (!matches.length) return null;
+
+  const totalScore = matches.reduce((a, m) => a + m.score, 0);
+  const e1rmKg = matches.reduce((a, m) => a + m.score * m.strength.e1rmKg * m.ratio, 0) / totalScore;
+  const reps = Math.min(12, Math.max(1, Math.round(mean(matches.map((m) => m.strength.reps)))));
+  const raw = reps === 1 ? e1rmKg : e1rmKg / (1 + reps / 30);
+  const weightKg = Math.round(Math.floor(raw / options.weightStepKg + 1e-9) * options.weightStepKg * 100) / 100;
+  if (weightKg <= 0) return null;
+
+  const usedStartingGuess = matches.some((m) => m.startingGuess);
+  return {
+    weightKg,
+    reps,
+    quality: usedStartingGuess || matches[0].score < GOOD_SCORE ? 'rough' : 'good',
+    sources: matches.map((m) => ({ exerciseId: m.id, date: m.strength.date, ratio: m.ratio, startingGuess: m.startingGuess })),
+    usedStartingGuess,
+  };
 }

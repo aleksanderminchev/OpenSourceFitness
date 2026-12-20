@@ -1,6 +1,6 @@
 # FitnessTracker: spec and plan
 
-Written 16 December 2026, updated 18 December 2026 (− Set; one rest length in the exercise menu; Finish at the end of the workout; editing past workouts; no break timer on the Workout tab; Save as workout, rest-pause pause, per-exercise unit and keeping the screen awake built; superset rail, full rest view and floating break pill built; gestures built (drag cards, swipe a set away, pull the header down, drag the break pill); timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
+Written 16 December 2026, updated 20 December 2026 (a workout left alone for 4 hours ends by itself; the saved-workout editor drags exercises and says Delete, not Archive; averages and suggested weights built (M4); − Set; one rest length in the exercise menu; Finish at the end of the workout; editing past workouts; no break timer on the Workout tab; Save as workout, rest-pause pause, per-exercise unit and keeping the screen awake built; superset rail, full rest view and floating break pill built; gestures built (drag cards, swipe a set away, pull the header down, drag the break pill); timers, supersets, suggested weights, history calendar, exercise guidance, alternatives, tests and evals first, design system, saved workouts, drop and rest-pause sets, moving and minimising, exercise categories, substitutions, programs, importing plans from Excel and CSV, sharing, free distribution as open source, no accounts: everything on the device, metric and imperial swap). Prices and limits were checked on those days and can change.
 
 ## 1. Goal
 
@@ -170,13 +170,15 @@ Example: you have never done Machine Bench Press, but you bench 100 kg for 8. Th
    | Dumbbell | dumbbell, kettlebells (weight of one) | 0.4 |
    | No estimate | body only, bands, other, and the rest | — |
 
-   These starting factors are guesses. **Once you have logged two kinds for similar exercises, your own ratio replaces the guess** (the middle value of the ratios between your recent e1RMs). Machines also differ from gym to gym, which is one more reason to let your own numbers take over.
+   These starting factors are guesses. **Once you have logged two kinds for similar exercises, your own ratio replaces the guess** (the middle value of the ratios between your recent e1RMs, from pairs of exercises that score at least 5 together, either way round). Machines also differ from gym to gym, which is one more reason to let your own numbers take over.
 4. **Combine.** Estimated e1RM = the average of each similar exercise's e1RM × (target factor ÷ its factor), weighted by score.
 5. **Turn it into a set.** Reps = the average reps from those exercises' recent sessions, rounded. Weight = e1RM ÷ (1 + reps ÷ 30), rounded down to your weight step (2.5 kg or 5 lb to start with).
 
 Worked example: Bench Press best set 100 kg × 8 gives e1RM 126.7. Machine Bench Press shares all muscles, push, compound and the horizontal-push pattern, but not the kind of resistance: 7 points. 126.7 × 1.2 ÷ 1.0 = 152. For 8 reps: 152 ÷ 1.267 = 120 kg.
 
 **How it shows:** "≈120 kg × 8 · from Bench Press (1 Dec) · machine factor 1.2, starting guess". It is a suggestion in grey: the inputs stay empty until you type or tap it. It is labelled **rough** when it relies on a starting guess or when the best match scores under 5, otherwise **good**. If nothing qualifies, nothing is shown.
+
+**Where it shows:** on the exercise page (*Your averages*, or *Suggested start* with its tag); as the line under each exercise in *Add exercise* ("Your average 3 sets · 100 kg × 8" or "≈120 kg × 8 · rough"); and in the set sheet of an empty set, where the suggested numbers are grey placeholders and **Use ≈120 kg × 8** fills them in. A set logged without reps is not a working set.
 
 **Where it runs:** on the phone, from the session summaries it keeps (section 6), so it works without signal. It is plain TypeScript with unit tests.
 
@@ -268,7 +270,7 @@ The Workout tab opens on your saved workout types, so a normal gym day is one ta
 - **The list:** one card each with the name, the first three exercises and how many more, the count, when you last did it and its usual length, and small tags for *superset*, *drop set*, *rest-pause*. **Start** on each card; **Start empty workout** below.
 - **Starting** one makes an active workout with all of the above, pre-filled from last time (or the suggested weight, 4.3). Changes you make during the workout stay in that workout; on finish the app asks once whether to **Update** the saved workout with them.
 - **Making one:** **+ New** builds one from the exercise list; **Save as workout** on a finished or active workout makes one from it.
-- **Changing:** tap a card to rename, add, remove or reorder exercises and change targets, set kinds and rest. **Duplicate** and **Archive** in its menu, with Undo.
+- **Changing:** tap a card to rename, add, remove or reorder exercises (drag them by the ≡ handle, 4.9) and change targets, set kinds and rest. **Duplicate** in its menu. **Delete** at the end of the editor asks first; the saved workout leaves the list, and workouts you did from it stay in History (it is hidden, not erased).
 - **Order:** your own (drag, 4.9) or by when you last did each.
 - Repeating a past workout (item 10) still works for one-offs.
 
@@ -299,9 +301,14 @@ The Workout tab opens on your saved workout types, so a normal gym day is one ta
 **Moving**
 - Every exercise card in the active workout has a ≡ handle. Press and hold it (or the card's header) and drag: the card lifts, a gap shows where it will land, the others slide aside.
 - A superset moves as one. Drop a card onto a superset's bracket to join it; drag it out to leave.
-- Saved workouts (4.7) and the exercises inside a saved workout move the same way.
+- Saved workouts (4.7) and the exercises inside a saved workout move the same way. The saved-workout editor has only the drag, no Move up or Move down.
 - Each card's menu also has **Move up** and **Move down**, for VoiceOver and for one hand.
 - A move is undone with the Undo toast, never confirmed first. Set rows do not drag. **− Set** under the card removes the last set, with its drops and mini-sets (it asks first when that set is logged); any other set is deleted from its sheet (tap the set, then *Delete set*), and later by swiping it.
+
+**A workout left alone ends**
+- After **4 hours with no activity** (starting it, logging a set, or any change to it) the running workout ends by itself, so it does not keep the screen awake and run on overnight.
+- It is finished at its last activity, so its length in History is right. One with nothing logged is discarded.
+- The check runs when the app opens and every minute while it is open.
 
 **Minimising the active workout**
 - ▾ on the workout header, or swiping it down, shrinks the workout to a bar docked above the tab bar on every tab. You can look through History or Exercises while it runs.
@@ -644,9 +651,9 @@ erDiagram
 | `workout_exercises` | Which exercises, in which order, rest time (s), superset group |
 | `sets` | Reps, weight (kg), time (s), distance (m), warm-up flag, time logged |
 | `user_settings` | One row each: default rest, superset pause, timer auto-start, weight step, first day of the week |
-| `exercise_session_stats` (view) | One row per exercise per finished workout: working sets, average reps and weight, top weight, best e1RM, volume. Worked out on the device |
+| `exercise_session_stats` (view) | One row per exercise per finished workout: working sets, average reps and weight, top weight, best e1RM, volume. Worked out on the device (`exerciseHistory`), not stored |
 
-Session stats are worked out on the device when a workout finishes, so averages and suggestions (4.3) are instant and need no signal.
+Session stats are worked out on the device from the finished workouts when a screen needs them (no table, so an edited or restored workout can never leave a stale summary), so averages and suggestions (4.3) need no signal.
 
 **Planned for M2** (a new migration, with its tests written first):
 
@@ -780,9 +787,9 @@ Written **before** the code they check. Each milestone starts by adding its test
 | Weight estimate (4.3) | The worked example gives 120 kg × 8; rounds down to the weight step; your own ratio replaces the starting guess; no similar exercise gives nothing; body weight exercises give nothing |
 | Similar exercises and alternatives (4.3, 4.6) | Push never matches pull; no shared main muscle never matches; the same-resistance list holds only that kind; archived and the exercise itself are left out; custom exercises are in |
 | Supersets (4.2) | Round order A1 → A2 → rest; unequal set counts; unlinking; moving keeps members together; repeating a workout keeps groups |
-| Saved workouts (4.7) | Starting copies exercises, order, supersets, rest, targets and set kinds; changes during a workout do not touch the saved one until you choose Update; archive and Undo; "last done"; *Save as workout* keeps exercises, order, supersets, rest, top sets (warm-ups left out), rep range and set kind |
+| Saved workouts (4.7) | Starting copies exercises, order, supersets, rest, targets and set kinds; changes during a workout do not touch the saved one until you choose Update; delete (hidden, History kept); dragging an exercise in the editor lands it where it was dropped; "last done"; *Save as workout* keeps exercises, order, supersets, rest, top sets (warm-ups left out), rep range and set kind |
 | Drop and rest-pause sets (4.8) | Drop weights at 20, 25 and 30 % rounded down to the step (14 → 10 → 7.5 at 25 % and 2.5 kg); no rest timer between drops or mini-sets, one after the last; the pause countdown, which runs only between a logged set and its own unlogged mini-set; past failure = drop reps + mini-set reps + partials; averages and e1RM use top sets only, volume counts all |
-| Moving and minimising (4.9) | Moving a superset moves all of it; joining and leaving a superset by moving; Move up / Move down at the ends; Undo restores the order; minimising keeps timers running; the bar shows the rest over the break and hides the break pill; a second workout cannot start |
+| Moving and minimising (4.9) | Moving a superset moves all of it; joining and leaving a superset by moving; Move up / Move down at the ends; Undo restores the order; a workout with no activity for 4 hours finishes at its last activity, or is discarded when nothing was logged; minimising keeps timers running; the bar shows the rest over the break and hides the break pill; a second workout cannot start |
 | Rest timer (4.1) | Which rest length applies to each gap (that gap, the same gap last time or in the saved workout, warm-up rest, the exercise's rest, default); Set all gaps; the rest taken per gap; the end time survives the app being paused; ±15 s and Skip; the notification is cancelled on Skip; compact by default, and the compact or full choice is remembered |
 | Calendar (4.4) | Month grid for a month starting on any weekday, with Monday or Sunday first; a workout started at 23:50 lands on its own day; the summer time change; months with no workouts |
 | Editing past workouts (4.4) | Cancel leaves the workout exactly as it was; Save keeps every change; a new date or start time moves every set's time by the same amount, so rest taken is unchanged; a future date and a duration over 24 hours are refused; last time and averages use the edited numbers; a saved workout and a program are untouched; restoring an older backup keeps the newer edit and does not bring back a deleted workout |
@@ -894,7 +901,7 @@ Each one ends with something you can check on the phone or on the PC.
   *Done when the alternatives, categories, feel-it and link evals pass.*
 - [ ] **M3: log a workout.** Active workout saved on the device, "last time" values, backup and restore, rest timer, break timer, supersets, Swap and substitutes (4.11), settings, the metric and imperial swap (4.16), saved workouts, drop sets, rest-pause sets, the past-failure counter, moving and minimising.
   *Done when a full workout started from a saved workout, with a drop set and a rest-pause set, logged in flight mode, survives force-closing the app and restarting the phone, restores exactly from a backup file, and the rest timer alerts you with the phone locked (in Expo Go).*
-- [ ] **M4: averages and suggestions.** Session summaries on the phone, averages on each exercise, suggested starting weight with its source.
+- [ ] **M4: averages and suggestions.** *(Built 19 December 2026; see section 12.)* Session summaries on the phone, averages on each exercise, suggested starting weight with its source.
   *Done when the suggested-weight eval passes and an exercise you have never done shows a suggestion you judge sensible at the gym.*
 - [ ] **M5: history calendar.** Month calendar, day list, detail with rest taken, edit (4.4), delete, repeat, save as workout.
   *Done when you edit last week's workout on the phone (a weight, a set removed, the date moved), Cancel changes nothing, Save shows it on the new day with the same rest taken, and a restore from an older backup keeps the edit.*
@@ -932,14 +939,21 @@ Each one ends with something you can check on the phone or on the PC.
 
 ## 12. What has been tested
 
+**M4, 19 December 2026: averages and suggestions, built on the PC.**
+
+- **Logic:** session summaries from finished workouts (`src/logic/history.ts`), averages of the last 5 sessions and the best e1RM, the suggested weight with all five steps of 4.3, your own ratios (the middle value per pair of kinds), and the text of each (`src/workout/guide.ts`) in kg or lb, rounded down to that unit's step. Tests: the worked example, rounding, your own ratio either way round, the same kind, ties by date, lb, body weight, sets logged without reps.
+- **Screens:** the exercise page, *Add exercise* and the set sheet (4.3 *Where it shows*). The browser test checks all three after logging bench press 100 × 8: the bench page shows best e1RM 126.7 kg, machine bench press offers ≈120 kg × 8 *rough*, and *Use* fills the set.
+- **Suggested-weight eval: fails** (middle 11 %, max 38 %, over 33 %, against ≤ 10 %, ≤ 25 %, ≤ 15 %). The method follows 4.3; the misses are harder variants of a known lift (incline dumbbell press 33 % over, cable row to barbell row 32 % over, pushdown to overhead extension 27 % over) and squat to leg press (38 % under). All 12 cases are made up; neither a 10 % cut on rough suggestions nor a cut by score passes them. Waits for your decision and your real numbers (M7).
+- **Still to do in M4:** at the gym, an exercise you have never done shows a suggestion you judge sensible.
+
 **M3, 17–18 December 2026: logging a workout, built on the PC.**
 
-- **Logic** (tests from M0, all passing): units and the swap, drop weights, rest-pause pause, past failure, exercise stats, rest per gap, timers with fixed end times, supersets (labels, rounds, link, unlink), moving cards and supersets, saved workouts (start, changes, update, archive), substitution (offers, this workout, from now on, choice slots), backup files (gzip) and merging.
+- **Logic** (tests from M0, all passing): units and the swap, drop weights, rest-pause pause, past failure, exercise stats, rest per gap, timers with fixed end times, supersets (labels, rounds, link, unlink), moving cards and supersets, saved workouts (start, changes, update, delete, drag in the editor), a workout left alone for 4 hours ending, substitution (offers, this workout, from now on, choice slots), backup files (gzip) and merging.
 - **Device database, migration 2:** workouts, their exercises and sets, saved workouts. Saved after every change; last time comes only from finished workouts; past swaps feed the substitute sheet; settings; backup export and restore that adds only new rows, all or nothing (27 database tests).
 - **Screens:** Workout tab (saved workouts with Start and Edit, start empty, the running workout, Settings; no break timer there, 18 December 2026); the active workout (set columns, Previous, tap a set to plan it, the tick logs it, hold the number for W / F / normal, rest chips per gap, + Set / − Set / + Drop / + Mini-set, +1 rep under F sets, the past-failure chip, the exercise menu with Swap, superset with next / unlink, move up / down, rest 2:00 after every set, remove; Finish in the header and again at the end of the list, where Expo Go's own tools button cannot cover it, asks to update the saved workout); the substitute sheet (this workout or from now on); the compact rest bar (−15, +15, Skip); the minimised bar above the tabs with the one running timer; the saved-workout editor; Settings (backup and restore, units with weight and distance separately, steps, rest, superset pause, auto-start, drop step, rest-pause pause, colour-blind theme); History as a plain list until M5, where tapping a workout offers *Save as workout*. Added 18 December 2026: the kg / lb column header opens the unit menu (everything, or only this exercise, which then shows an *lb* tag); the rest-pause pause counts down between a set and its mini-set and vibrates at the end; the screen stays on while a workout runs. Added later the same day: the superset rail in the group's colour with a ring on the exercise that is next; the full rest view (tap the compact bar; remembered) with what is next; the break pill floating bottom right, above the rest bar, and above the tab bar when no workout runs (yellow *Break over*, tap to dismiss); *Save as workout* at the end of the running workout. Gestures (`react-native-gesture-handler`, its v3 hooks, with React Native `Animated`): hold a card's ≡ handle and drag it, an accent line showing where it will land, a superset moving as one, with an Undo toast; swipe a set row left to delete it (also an accessibility action), with an Undo toast; pull the workout header down to minimise it; drag the break pill to any corner, where it stays. The decisions (where a card lands, how far a swipe or pull must go, the nearest corner) are plain functions with their own tests.
 - **Rest alert:** a local notification at the end time on the phone (`expo-notifications`; local notifications work in Expo Go), a haptic when it ends with the app open.
 - **Lint and types:** ESLint with TypeScript best-practice rules, no warnings; stricter compiler options (CLAUDE.md).
-- **In a browser** (`npm run e2e:web`, Chrome driving the real web build): start an empty workout, add bench press, plan 100 kg × 8, log it, the rest timer starts at 1:30, open the full rest view and shrink it, swipe a set away and Undo it, hold and drag the row above the bench press and Undo it, drag the break pill to the top left and tap it, pull the header down to minimise and open the workout again, show only this exercise in lb (220.5 lb) and back, add a mini-set and see the 0:15 pause, superset it with a row and see the rail and the ring on A2, start a 1:00 break and see the pill, finish, reload the page, the workout is in History, *Save as workout* from it and find it on the Workout tab after a reload (passed three times in a row on 18 December 2026). It found two real bugs, both fixed: the web database must wait for its SQLite worker before opening, and a reloaded page must wait for the old one to let go of the database file (two open tabs now get a plain message).
+- **In a browser** (`npm run e2e:web`, Chrome driving the real web build): start an empty workout, add bench press, plan 100 kg × 8, log it, the rest timer starts at 1:30, open the full rest view and shrink it, swipe a set away and Undo it, hold and drag the row above the bench press and Undo it, drag the break pill to the top left and tap it, pull the header down to minimise and open the workout again, show only this exercise in lb (220.5 lb) and back, add a mini-set and see the 0:15 pause, superset it with a row and see the rail and the ring on A2, start a 1:00 break and see the pill, finish, reload the page, the workout is in History, *Save as workout* from it, drag its row above the bench press in the editor (no Move up or Move down there), find it on the Workout tab after a reload, see the order kept, and *Delete* it (20 December 2026) (passed three times in a row on 18 December 2026). It found two real bugs, both fixed: the web database must wait for its SQLite worker before opening, and a reloaded page must wait for the old one to let go of the database file (two open tabs now get a plain message).
 
 **Still to do in M3:**
 

@@ -1,18 +1,21 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Button, Card, EmptyState, Field, List, ListRow, T, Tag } from '@/design/components';
 import { space } from '@/design/tokens';
 import { useDevice } from '@/db/DeviceProvider';
-import { getNote, saveNote, setArchived } from '@/db/store';
+import { getExerciseUnit, getNote, saveNote, setArchived } from '@/db/store';
+import { exerciseHistory, getSettings } from '@/db/workouts';
 import { alternatives } from '@/logic/alternatives';
 import { patternLabel } from '@/logic/categories';
 import { chosenVideoFor, feelItFor } from '@/logic/guidance';
+import { unitFor } from '@/logic/units';
 import { videoFor } from '@/logic/video';
+import { guideFor } from '@/workout/guide';
 
-// The exercise page (SPEC 4.5, 4.6): how to do it, your notes, instructions, alternatives.
+// The exercise page (SPEC 4.3, 4.5, 4.6): your numbers, how to do it, your notes, instructions, alternatives.
 export default function ExercisePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { db, byId, exercises, deviceId, now, refresh } = useDevice();
@@ -20,6 +23,11 @@ export default function ExercisePage() {
   const [note, setNote] = useState(() => getNote(db, id));
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const guide = useMemo(() => {
+    if (!ex) return null;
+    const settings = getSettings(db);
+    return guideFor(ex, exerciseHistory(db), exercises, settings, unitFor(settings, getExerciseUnit(db, ex.id)));
+  }, [db, ex, exercises]);
 
   if (!ex) return <EmptyState title="Exercise not found" />;
 
@@ -47,6 +55,17 @@ export default function ExercisePage() {
           {[ex.bodyPart, ex.resistance, patternLabel(ex.pattern), ex.custom ? (ex.archived ? 'yours, archived' : 'yours') : null].filter(Boolean).join(' · ')}
         </T>
       </View>
+
+      {guide ? (
+        <Card accessibilityLabel={guide.kind === 'averages' ? 'Your averages' : 'Suggested start'}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space['2'] }}>
+            <T variant="bodyStrong" style={{ flex: 1 }}>{guide.kind === 'averages' ? 'Your averages' : 'Suggested start'}</T>
+            {guide.kind === 'suggestion' ? <Tag kind={guide.quality} /> : null}
+          </View>
+          <T variant="rowNumber">{guide.line}</T>
+          <T variant="small" color="textMuted">{guide.detail}</T>
+        </Card>
+      ) : null}
 
       <Button
         kind="primary"

@@ -188,11 +188,45 @@ try {
   await click('Workout, ');
   await click('Save as workout');
   await waitFor('saved-workout editor', `document.body.innerText.includes('Barbell Bench Press - Medium Grip') && !!document.querySelector('input[value^="Workout "]')`);
+  await waitFor('no Move up in the editor', `!${byLabel('Move up')} && !${byLabel('Move down')}`);
+  await drag('Move Bent Over Barbell Row: hold and drag', 0, -500, { holdMs: 450 });
+  await waitFor('row first in the editor', `${cardOrder}.startsWith('Bent Over Barbell Row')`);
+  log('8a saved-workout editor: drag the row above the bench press');
   await click('Save');
   await waitFor('editor closed', `!document.querySelector('input[value^="Workout "]')`);
   await send('Page.navigate', { url: `${BASE}/` });
   await waitFor('saved workout listed after reload', `!!${byLabel('Workout ')} && document.body.innerText.includes('Barbell Bench Press - Medium Grip') && !document.body.innerText.includes('No saved workouts yet')`, 30000);
   log('8 Save as workout from History: the new saved workout holds bench press');
+
+  await click('Edit');
+  await waitFor('editor kept the dragged order', `${cardOrder} === 'Bent Over Barbell Row | Barbell Bench Press - Medium Grip'`);
+  await evalJs('window.confirm = () => true');
+  await click('Delete');
+  await waitFor('saved workout gone', `document.body.innerText.includes('No saved workouts yet')`);
+  log('8b the dragged order was saved; Delete removes the saved workout');
+
+  await send('Page.navigate', { url: `${BASE}/exercise/Barbell_Bench_Press_-_Medium_Grip` });
+  await waitFor('averages on the bench page', `!!${byLabel('Your averages')} && document.body.innerText.includes('Best e1RM 126.7 kg')`, 30000);
+  log('9a bench press page: your averages and best e1RM 126.7 kg');
+  await send('Page.navigate', { url: `${BASE}/exercise/Machine_Bench_Press` });
+  await waitFor('suggestion on the machine bench page', `!!${byLabel('Suggested start')} && document.body.innerText.includes('≈120 kg × 8') && !!${byLabel('rough estimate')}`, 30000);
+  await shot('e2e-suggestion');
+  log('9b machine bench page, never done: ≈120 kg × 8, rough, from bench press');
+  await send('Page.navigate', { url: `${BASE}/` });
+  await click('Start empty workout');
+  await click('Add exercise');
+  await waitFor('picker', `!!${byLabel('Search exercises')}`);
+  await send('Runtime.evaluate', { expression: `document.querySelector('input[aria-label="Search exercises"]').focus()` });
+  await send('Input.insertText', { text: 'Machine Bench' });
+  await waitFor('suggestion in the picker', `!!${byLabel('Machine Bench Press, ≈120 kg × 8 · rough')}`);
+  await click('Machine Bench Press, ≈120 kg × 8 · rough');
+  await click('Edit set 1');
+  await waitFor('offer in the set sheet', `!!${byLabel('Use ≈120 kg × 8')}`);
+  await shot('e2e-set-offer');
+  await click('Use ≈120 kg × 8');
+  await click('Save');
+  await waitFor('suggestion used', `!!${byLabel('Log set 1, 120 kg × 8')}`);
+  log('9c Add exercise shows ≈120 kg × 8 · rough; the set stays empty until Use fills it');
   log(`E2E PASS (screenshots in ${OUT})`);
 } catch (e) {
   log('E2E FAIL:', e.message, 'at', await evalJs('location.pathname').catch(() => '?'));

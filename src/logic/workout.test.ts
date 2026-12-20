@@ -4,11 +4,13 @@ import {
   changesFromRoutine,
   joinSuperset,
   lastDone,
+  idleEnd,
   leaveSuperset,
   linkSuperset,
   moveCard,
   moveDown,
   moveUp,
+  moveRoutineExercise,
   nextUp,
   repeatWorkout,
   restoreRoutine,
@@ -109,6 +111,15 @@ describe('saved workouts (SPEC 4.7)', () => {
     expect(updateRoutineFrom(routine, moved).exercises[0].exerciseId).toBe('Side_Lateral_Raise');
   });
 
+  it('dragging an exercise in the editor puts it where it was dropped', () => {
+    const r = upperA();
+    const ids = (x: typeof r) => x.exercises.map((e) => e.exerciseId);
+    expect(ids(moveRoutineExercise(r, 0, 2))).toEqual([...ids(r).slice(1), ids(r)[0]]);
+    expect(ids(moveRoutineExercise(r, 2, 0))).toEqual([ids(r)[2], ...ids(r).slice(0, 2)]);
+    expect(ids(moveRoutineExercise(r, 1, 1))).toEqual(ids(r));
+    expect(ids(moveRoutineExercise(r, 0, 99))).toEqual([...ids(r).slice(1), ids(r)[0]]);
+  });
+
   it('archive and Undo', () => {
     const archived = archiveRoutine([upperA()], 'r1');
     expect(archived[0].archived).toBe(true);
@@ -172,3 +183,32 @@ describe('what is next (SPEC 4.1, 4.2)', () => {
   });
 });
 
+
+describe('a workout left alone ends (SPEC 4.9)', () => {
+  const hour = 3_600_000;
+  const started = '2026-12-20T08:00:00.000Z';
+  const at = (h: number) => Date.parse(started) + h * hour;
+  const logged = (iso: string): Workout => {
+    const w = pushPull();
+    const [first] = w.exercises;
+    return { ...w, startedAt: started, exercises: [{ ...first, sets: first.sets.map((s, i) => (i === 0 ? { ...s, logged: true, loggedAt: iso } : s)) }, ...w.exercises.slice(1)] };
+  };
+
+  it('keeps running within 4 hours of the last activity', () => {
+    expect(idleEnd(logged('2026-12-20T09:00:00.000Z'), null, at(4.9))).toBeNull();
+  });
+
+  it('finishes at the last logged set after 4 hours without activity', () => {
+    expect(idleEnd(logged('2026-12-20T09:00:00.000Z'), null, at(5.1))).toEqual({ finishAt: '2026-12-20T09:00:00.000Z' });
+  });
+
+  it('an edit after the last logged set counts as activity', () => {
+    const w = logged('2026-12-20T09:00:00.000Z');
+    expect(idleEnd(w, '2026-12-20T10:00:00.000Z', at(5.1))).toBeNull();
+    expect(idleEnd(w, '2026-12-20T10:00:00.000Z', at(6.1))).toEqual({ finishAt: '2026-12-20T10:00:00.000Z' });
+  });
+
+  it('a workout with nothing logged is discarded instead', () => {
+    expect(idleEnd({ ...pushPull(), startedAt: started }, null, at(4.1))).toEqual({ discard: true });
+  });
+});

@@ -5,7 +5,7 @@ import { File, Paths } from 'expo-file-system';
 import { impactAsync, ImpactFeedbackStyle, notificationAsync, NotificationFeedbackType } from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import { shareAsync } from 'expo-sharing';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import type { AlertScheduler } from '@/logic/timers';
 
@@ -79,4 +79,14 @@ export async function pickBackup(): Promise<Uint8Array | null> {
   const asset = r.assets[0];
   if (web && asset.file) return new Uint8Array(await asset.file.arrayBuffer());
   return new File(asset.uri).bytes();
+}
+
+/** A question with buttons: the system alert on the phone, the browser's confirm on the web. */
+export function ask(title: string, message: string, buttons: { text: string; onPress?: () => void; style?: 'cancel' | 'destructive' }[]): void {
+  if (web) {
+    const ok = buttons.find((b) => b.style !== 'cancel');
+    if (ok && window.confirm(`${title}\n\n${message}`)) ok.onPress?.();
+    return;
+  }
+  Alert.alert(title, message, buttons);
 }

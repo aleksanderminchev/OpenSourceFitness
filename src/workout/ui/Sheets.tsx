@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { Button, Chip, Field, ListRow, NumberField, SearchField, Sheet, T } from '@/design/components';
+import { Button, Chip, Field, ListRow, NumberField, SearchField, Sheet, T, Tag } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { useDevice } from '@/db/DeviceProvider';
@@ -13,8 +13,10 @@ import { showWeight, toStoredKg, type WeightUnit } from '@/logic/units';
 import type { PlannedSet } from '@/logic/workout';
 
 import { previousText } from '../format';
+import type { Guide } from '../guide';
 
-export function ExercisePicker({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (id: string) => void }) {
+/** Each row's line is your averages or a suggested start when `lineFor` gives one (SPEC 4.3), else body part and equipment. */
+export function ExercisePicker({ visible, onClose, onPick, lineFor }: { visible: boolean; onClose: () => void; onPick: (id: string) => void; lineFor?: (e: Exercise) => string | undefined }) {
   const { exercises } = useDevice();
   const { c } = useTheme();
   const [q, setQ] = useState('');
@@ -31,27 +33,38 @@ export function ExercisePicker({ visible, onClose, onPick }: { visible: boolean;
         style={{ borderRadius: radius.lg, backgroundColor: c.surfaceRaised }}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item, index }) => (
-          <ListRow title={item.name} line={`${item.bodyPart} · ${item.resistance}`} last={index === rows.length - 1} onPress={() => { onPick(item.id); setQ(''); onClose(); }} />
+          <ListRow title={item.name} line={lineFor?.(item) ?? `${item.bodyPart} · ${item.resistance}`} last={index === rows.length - 1} onPress={() => { onPick(item.id); setQ(''); onClose(); }} />
         )}
       />
     </Sheet>
   );
 }
 
-/** Planned weight and reps of one set, with − and + by your step, or typed. */
-export function EditSetSheet({ set, unit, step, onClose, onSave, onDelete }: {
-  set: PlannedSet | null; unit: WeightUnit; step: number; onClose: () => void; onSave: (weightKg: number | null, reps: number | null) => void; onDelete: () => void;
+/** Planned weight and reps of one set, with − and + by your step, or typed. An empty set offers the suggested start in grey until you use it (SPEC 4.3). */
+export function EditSetSheet({ set, unit, step, suggestion, onClose, onSave, onDelete }: {
+  set: PlannedSet | null; unit: WeightUnit; step: number; suggestion?: Extract<Guide, { kind: 'suggestion' }> | null;
+  onClose: () => void; onSave: (weightKg: number | null, reps: number | null) => void; onDelete: () => void;
 }) {
   const [w, setW] = useState<string>(() => (set?.weightKg != null ? String(showWeight(set.weightKg, unit)) : ''));
   const [r, setR] = useState<string>(() => (set?.reps != null ? String(set.reps) : ''));
   const num = (s: string) => (s.trim() === '' || Number.isNaN(Number(s.replace(',', '.'))) ? null : Number(s.replace(',', '.')));
   const bump = (s: string, d: number) => String(Math.max(0, Math.round(((num(s) ?? 0) + d) * 100) / 100));
+  const offer = suggestion && !w && !r ? suggestion : null;
   return (
     <Sheet visible={!!set} title="Set" onClose={onClose}>
+      {offer ? (
+        <View accessibilityLabel="Suggested start" style={{ gap: space['1'] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space['2'] }}>
+            <Button label={`Use ${offer.line}`} onPress={() => { setW(String(offer.weight)); setR(String(offer.reps)); }} />
+            <Tag kind={offer.quality} />
+          </View>
+          <T variant="small" color="textMuted">{offer.detail}</T>
+        </View>
+      ) : null}
       <NumberField label="Weight" value={w || '—'} unit={unit} onMinus={() => setW(bump(w, -step))} onPlus={() => setW(bump(w, step))} />
-      <Field label={`Weight (${unit})`} value={w} onChangeText={setW} keyboardType="decimal-pad" />
+      <Field label={`Weight (${unit})`} value={w} onChangeText={setW} keyboardType="decimal-pad" placeholder={offer ? String(offer.weight) : undefined} />
       <NumberField label="Reps" value={r || '—'} onMinus={() => setR(bump(r, -1))} onPlus={() => setR(bump(r, 1))} />
-      <Field label="Reps" value={r} onChangeText={setR} keyboardType="number-pad" />
+      <Field label="Reps" value={r} onChangeText={setR} keyboardType="number-pad" placeholder={offer ? String(offer.reps) : undefined} />
       <View style={{ flexDirection: 'row', gap: space['2'] }}>
         <Button kind="primary" label="Save" style={{ flex: 1 }} onPress={() => { const kg = num(w); onSave(kg === null ? null : toStoredKg(kg, unit), num(r)); onClose(); }} />
         <Button kind="danger" label="Delete set" onPress={() => { onDelete(); onClose(); }} />

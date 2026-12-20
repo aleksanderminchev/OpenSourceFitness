@@ -59,19 +59,22 @@ export function pastFailure(sets: LoggedSet[]): PastFailure {
 export interface ExerciseStats {
   workingSets: number;
   avgReps: number;
+  avgWeightKg: number;
   topWeightKg: number;
   bestE1rmKg: number | null;
   volumeKg: number;
 }
 
-/** Averages and e1RM from top sets only; volume counts every drop and mini-set; warm-ups left out. */
+/** Averages and e1RM from top sets with reps only; volume counts every drop and mini-set; warm-ups left out. */
 export function exerciseStats(sets: LoggedSet[]): ExerciseStats {
   const work = sets.filter((s) => !s.isWarmup);
-  const top = work.filter((s) => s.kind === 'normal');
+  const top = work.filter((s) => s.kind === 'normal' && (s.reps ?? 0) > 0);
+  const mean = (xs: number[]) => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : 0);
   const e1rms = top.map((s) => (s.weightKg != null && s.reps != null ? e1rm(s.weightKg, s.reps) : null)).filter((x): x is number => x !== null);
   return {
     workingSets: top.length,
-    avgReps: top.length ? top.reduce((a, s) => a + (s.reps ?? 0), 0) / top.length : 0,
+    avgReps: mean(top.map((s) => s.reps ?? 0)),
+    avgWeightKg: mean(top.map((s) => s.weightKg ?? 0)),
     topWeightKg: Math.max(0, ...top.map((s) => s.weightKg ?? 0)),
     bestE1rmKg: e1rms.length ? Math.max(...e1rms) : null,
     volumeKg: work.reduce((a, s) => a + (s.weightKg ?? 0) * (s.reps ?? 0), 0),

@@ -155,6 +155,28 @@ export function moveDown(workout: Workout, workoutExerciseId: string): Workout {
   return { ...workout, exercises: bs.flat() };
 }
 
+/** The saved-workout editor's drag (SPEC 4.7, 4.9): exercise `from` lands at position `to` among the others. */
+export function moveRoutineExercise(r: Routine, from: number, to: number): Routine {
+  const moved = r.exercises[from];
+  if (!moved) return r;
+  const rest = r.exercises.filter((_, i) => i !== from);
+  const at = Math.max(0, Math.min(to, rest.length));
+  return { ...r, exercises: [...rest.slice(0, at), moved, ...rest.slice(at)] };
+}
+
+export const IDLE_LIMIT_MS = 4 * 3_600_000;
+
+/**
+ * A running workout with no activity for 4 hours ends by itself (SPEC 4.9). Activity is starting it, logging a set
+ * or `lastEditAt`, the last change saved. It finishes at its last activity, or is discarded when nothing was logged.
+ */
+export function idleEnd(w: Workout, lastEditAt: string | null, nowMs: number): { finishAt: string } | { discard: true } | null {
+  const loggedAts = w.exercises.flatMap((e) => e.sets.flatMap((s) => (s.logged && s.loggedAt ? [s.loggedAt] : [])));
+  const last = [w.startedAt, lastEditAt, ...loggedAts].reduce<string>((a, b) => (b && Date.parse(b) > Date.parse(a) ? b : a), w.startedAt);
+  if (nowMs - Date.parse(last) <= IDLE_LIMIT_MS) return null;
+  return loggedAts.length ? { finishAt: last } : { discard: true };
+}
+
 /** Dropped onto a superset's bracket: joins that group. */
 export function joinSuperset(workout: Workout, workoutExerciseId: string, group: number): Workout {
   const card = workout.exercises.find((e) => e.id === workoutExerciseId);

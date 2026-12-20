@@ -11,7 +11,7 @@ import { pauseRemainingS, pausing } from '@/logic/setKinds';
 import { swapInWorkout } from '@/logic/substitution';
 import { adjustRest, remainingS, restViewMode, setRestViewMode, skipRest, startRest, type Timer } from '@/logic/timers';
 import { unitFor, type WeightUnit } from '@/logic/units';
-import { changesFromRoutine, moveDown, moveUp, linkSuperset, routineFromWorkout, startFromRoutine, unlinkSuperset, updateRoutineFrom, type Routine, type Workout } from '@/logic/workout';
+import { changesFromRoutine, idleEnd, moveDown, moveUp, linkSuperset, routineFromWorkout, startFromRoutine, unlinkSuperset, updateRoutineFrom, type Routine, type Workout } from '@/logic/workout';
 
 import * as A from './actions';
 import { asCorner, type Corner } from './gestures';
@@ -74,6 +74,7 @@ interface WorkoutApi {
 
 const Ctx = createContext<WorkoutApi | null>(null);
 const TIMERS_KEY = 'timers';
+const LAST_EDIT_KEY = 'workout_last_edit';
 
 export function WorkoutProvider({ children }: { children: ReactNode }) {
   const { db, deviceId, newId, now: nowIso } = useDevice();
@@ -92,6 +93,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [restFull, setRestFullState] = useState(() => restViewMode(kv) === 'full');
   const [undoable, setUndoable] = useState<{ message: string; before: Workout } | null>(null);
   const [pillCorner, setPillCornerState] = useState<Corner>(() => asCorner(kv.get('break_pill_corner')));
+  const [lastEdit, setLastEdit] = useState(() => kv.get(LAST_EDIT_KEY));
 
   // One clock for every countdown; timers are fixed end times, so pausing the app does not upset them.
   useEffect(() => {
@@ -130,8 +132,33 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
 
   const put = useCallback((w: Workout | null) => {
     setWorkout(w);
-    if (w) saveWorkout(db, w, deviceId);
-  }, [db, deviceId]);
+    if (!w) return;
+    saveWorkout(db, w, deviceId);
+    const at = nowIso();
+    kv.set(LAST_EDIT_KEY, at);
+    setLastEdit(at);
+  }, [db, deviceId, kv, nowIso]);
+
+  // A workout left alone for 4 hours ends by itself, so it does not keep the screen awake and run on (SPEC 4.9).
+  useEffect(() => {
+    if (!workout) return undefined;
+    const check = () => {
+      const end = idleEnd(workout, lastEdit, Date.now());
+      if (!end) return;
+      if ('discard' in end) deleteWorkout(db, workout.id);
+      else finishWorkout(db, workout.id, end.finishAt);
+      setWorkout(null);
+      setMinimised(false);
+      setUndoable(null);
+      if (timers.rest) {
+        skipRest(timers.rest, alerts);
+        putTimers({ ...timers, rest: null });
+      }
+    };
+    const first = setTimeout(check, 0);
+    const every = setInterval(check, 60_000);
+    return () => { clearTimeout(first); clearInterval(every); };
+  }, [workout, lastEdit, db, timers, alerts, putTimers]);
 
   const routineOf = useCallback((w: Workout | null) => (w?.routineId ? routines.find((r) => r.id === w.routineId) ?? null : null), [routines]);
 
